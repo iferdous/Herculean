@@ -1,0 +1,33 @@
+{
+  "platform": "Apple M3, Python 3.13.7",
+  "snapshot_revision": "16b87963c31c4ba02b60efd27efdcc824b8cee01",
+  "filing_folders": 157,
+  "parsed_before_legacy_support": 155,
+  "parsed": 157,
+  "legacy_xml_instances": 2,
+  "facts": 210075,
+  "checks": {
+    "passed": 11061,
+    "failed": 569,
+    "skipped": 18000
+  },
+  "parse_time": {
+    "median_ms": 44.915,
+    "p95_ms": 160.12
+  },
+  "audit_time": {
+    "median_ms": 8.404,
+    "p95_ms": 50.167
+  },
+  "review_queue": {
+    "clear": 0,
+    "review": 120,
+    "inconclusive": 37,
+    "invalid": 0
+  },
+  "arelle_offline_sample": {
+    "filings": 6,
+    "matched_reference_facts": 1274,
+    "engine_only_facts": 8987
+  }
+}

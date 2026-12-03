@@ -1,0 +1,42 @@
+{
+  "kind": "herculean_snapshot_label_recovery",
+  "engine_version": "0.1.0",
+  "label_sha256": "fa52ccea5b80ea8ff1b27e5e38b5510caf74a82682858e1cc53641bbd1f7fdf2",
+  "filing_folders": 157,
+  "labelled_folders": 157,
+  "label_rows": 362,
+  "family_results": {
+    "DQC.US.0015": {
+      "labels": 116,
+      "outside_scope": 103,
+      "in_scope": 13,
+      "recovered": 13
+    },
+    "DQC.US.0117": {
+      "labels": 136,
+      "outside_scope": 136
+    },
+    "DQC.US.0126": {
+      "labels": 110,
+      "in_scope": 110,
+      "calculation_skipped": 28,
+      "recovered": 81,
+      "no_matching_calculation": 1
+    }
+  },
+  "calculation_expected_sum_matches": 81,
+  "calculation_example": {
+    "filing": "10k-aoix-20231031",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/0001477932-24-000456-index.htm",
+    "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+    "period_start": "2022-11-01",
+    "period_end": "2023-10-31",
+    "unit": "USD",
+    "reported": "-17507",
+    "expected": "17819",
+    "difference": "-35326",
+    "tolerance": "1.5",
+    "role": "http://aoix.com/role/StatementsOfCashFlows",
+    "line": 851
+  }
+}
