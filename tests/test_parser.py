@@ -29,3 +29,16 @@ def test_linkbase_changes_fingerprint(balance_source):
     changed = replace(balance_source, linkbases={})
     assert changed.instance_hash == balance_source.instance_hash
     assert changed.fingerprint != balance_source.fingerprint
+
+
+def test_links_follow_the_referenced_schema_when_filing_stems_differ(tmp_path, balance_source):
+    from herculean_audit.xbrl.source import load_source
+
+    instance = balance_source.instance.replace(b"demo_cal.xml", b"unavailable.xml")
+    (tmp_path / "filing-amendment_htm.xml").write_bytes(instance)
+    (tmp_path / "demo.xsd").write_bytes(balance_source.schemas["demo.xsd"])
+    (tmp_path / "demo_cal.xml").write_bytes(balance_source.linkbases["cal"])
+    (tmp_path / "unrelated_cal.xml").write_text("<unrelated/>")
+    result = load_source(tmp_path)
+    assert result.linkbases == balance_source.linkbases
+    assert len(parse_source(result).relationships) == 2

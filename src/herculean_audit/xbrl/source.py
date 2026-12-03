@@ -2,12 +2,13 @@
 
 from dataclasses import dataclass, field
 from hashlib import sha256
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urlsplit
 
 from .instance import parse_instance
 from .linkbases import LINK_NAMES, parse_linkbases
 from .model import Filing
-from .xml import XbrlError
+from .xml import LINK, XLINK, XbrlError, xml_root
 
 MAX_DOCUMENT_BYTES = 50 * 1024 * 1024
 
@@ -49,6 +50,51 @@ def _read_xml(path: Path) -> bytes:
     return content
 
 
+def _local_reference(href: str) -> str | None:
+    try:
+        target = urlsplit(href)
+    except ValueError:
+        return None
+    if target.netloc or target.scheme:
+        return None
+    return PurePosixPath(unquote(target.path)).name
+
+
+def related_linkbases(instance_name: str, instance: bytes, names: set[str]) -> dict[str, str]:
+    """Resolve archive-local linkbases when the instance and taxonomy stems differ."""
+    prefix = instance_name.removesuffix("_htm.xml")
+    conventional = {kind: name for kind in LINK_NAMES if (name := f"{prefix}_{kind}.xml") in names}
+    candidates = {name for name in names if name.endswith(tuple(f"_{k}.xml" for k in LINK_NAMES))}
+    if candidates.issubset(conventional.values()):
+        return conventional
+
+    root = xml_root(instance)
+    schema_stems = {
+        reference.removesuffix(".xsd")
+        for node in root.findall(f"{LINK}schemaRef")
+        if (reference := _local_reference(node.get(f"{XLINK}href", ""))) in names
+        and reference.endswith(".xsd")
+    }
+    explicit = {
+        reference
+        for node in root.findall(f"{LINK}linkbaseRef")
+        if (reference := _local_reference(node.get(f"{XLINK}href", ""))) in candidates
+    }
+    result = {}
+    for kind in LINK_NAMES:
+        suffix = f"_{kind}.xml"
+        matches = {name for name in explicit if name.endswith(suffix)}
+        if not matches:
+            matches = {f"{stem}{suffix}" for stem in schema_stems} & candidates
+        if len(matches) > 1:
+            raise XbrlError(f"Multiple referenced {kind} linkbases are unsupported")
+        if matches:
+            result[kind] = matches.pop()
+        elif kind in conventional:
+            result[kind] = conventional[kind]
+    return result
+
+
 def load_source(folder: Path) -> Source:
     """Read exactly one extracted instance and matching linkbases from a filing folder."""
     if not folder.is_dir():
@@ -57,14 +103,14 @@ def load_source(folder: Path) -> Source:
     if len(instances) != 1:
         raise XbrlError("Expected exactly one *_htm.xml extracted instance")
     instance = instances[0]
-    prefix = instance.name.removesuffix("_htm.xml")
-    schemas = {p.name: _read_xml(p) for p in sorted(folder.glob("*.xsd"))}
-    linkbases = {}
-    for kind in LINK_NAMES:
-        path = folder / f"{prefix}_{kind}.xml"
-        if path.is_file():
-            linkbases[kind] = _read_xml(path)
-    return Source(_read_xml(instance), schemas, linkbases)
+    content = _read_xml(instance)
+    names = {path.name for path in folder.iterdir() if path.is_file()}
+    schemas = {name: _read_xml(folder / name) for name in sorted(names) if name.endswith(".xsd")}
+    linkbases = {
+        kind: _read_xml(folder / name)
+        for kind, name in related_linkbases(instance.name, content, names).items()
+    }
+    return Source(content, schemas, linkbases)
 
 
 def parse_source(source: Source, filing_id: str | None = None) -> Filing:
