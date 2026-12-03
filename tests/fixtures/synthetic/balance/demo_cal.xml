@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<link:linkbase xmlns:link="http://www.xbrl.org/2003/linkbase" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <link:calculationLink xlink:type="extended" xlink:role="http://www.xbrl.org/2003/role/link">
+    <link:loc xlink:type="locator" xlink:href="demo.xsd#demo_Assets" xlink:label="assets"/>
+    <link:loc xlink:type="locator" xlink:href="demo.xsd#demo_Liabilities" xlink:label="liabilities"/>
+    <link:loc xlink:type="locator" xlink:href="demo.xsd#demo_Equity" xlink:label="equity"/>
+    <link:calculationArc xlink:type="arc" xlink:from="assets" xlink:to="liabilities" weight="1"
+      xlink:arcrole="http://www.xbrl.org/2003/arcrole/summation-item" order="1"/>
+    <link:calculationArc xlink:type="arc" xlink:from="assets" xlink:to="equity" weight="1"
+      xlink:arcrole="http://www.xbrl.org/2003/arcrole/summation-item" order="2"/>
+  </link:calculationLink>
+</link:linkbase>

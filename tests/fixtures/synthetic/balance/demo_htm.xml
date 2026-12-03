@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance"
+  xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:link="http://www.xbrl.org/2003/linkbase"
+  xmlns:iso4217="http://www.xbrl.org/2003/iso4217" xmlns:d="urn:herculean:demo">
+  <link:schemaRef xlink:type="simple" xlink:href="demo.xsd"/>
+  <link:linkbaseRef xlink:type="simple" xlink:href="demo_cal.xml"
+    xlink:arcrole="http://www.w3.org/1999/xlink/properties/linkbase"/>
+  <xbrli:context id="current">
+    <xbrli:entity><xbrli:identifier scheme="urn:examples">DemoIssuer</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:instant>2023-09-30</xbrli:instant></xbrli:period>
+  </xbrli:context>
+  <xbrli:unit id="USD"><xbrli:measure>iso4217:USD</xbrli:measure></xbrli:unit>
+  <d:Assets id="f-assets" contextRef="current" unitRef="USD" decimals="-3">1234000</d:Assets>
+  <d:Liabilities id="f-liabilities" contextRef="current" unitRef="USD" decimals="-3">800000</d:Liabilities>
+  <d:Equity id="f-equity" contextRef="current" unitRef="USD" decimals="-3">430000</d:Equity>
+</xbrli:xbrl>

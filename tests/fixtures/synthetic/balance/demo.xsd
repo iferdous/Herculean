@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+  xmlns:xbrli="http://www.xbrl.org/2003/instance"
+  targetNamespace="urn:herculean:demo">
+  <xs:import namespace="http://www.xbrl.org/2003/instance"
+    schemaLocation="http://www.xbrl.org/2003/xbrl-instance-2003-12-31.xsd"/>
+  <xs:element name="Assets" id="demo_Assets" type="xbrli:monetaryItemType"
+    substitutionGroup="xbrli:item" xbrli:periodType="instant"/>
+  <xs:element name="Liabilities" id="demo_Liabilities" type="xbrli:monetaryItemType"
+    substitutionGroup="xbrli:item" xbrli:periodType="instant"/>
+  <xs:element name="Equity" id="demo_Equity" type="xbrli:monetaryItemType"
+    substitutionGroup="xbrli:item" xbrli:periodType="instant"/>
+</xs:schema>
