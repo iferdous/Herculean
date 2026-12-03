@@ -1,5 +1,6 @@
 from dataclasses import replace
 
+import duckdb
 import pytest
 
 from herculean_audit.store.database import AuditStore
@@ -30,6 +31,31 @@ def test_idempotent_registration_and_persistent_cache(tmp_path, balance_source):
         "ingest_log": 0,
     }
     store.close()
+
+
+def test_bulk_fact_batches_keep_precision_ordinals_and_nulls(tmp_path, balance_source, monkeypatch):
+    from herculean_audit.store import database
+
+    monkeypatch.setattr(database, "FACT_BATCH_SIZE", 2)
+    path = tmp_path / "audit.duckdb"
+    exact = b"12345678901234567890.012345678901"
+    instance = balance_source.instance.replace(b"1234000", exact).replace(
+        b"</xbrli:xbrl>", b'<d:Note contextRef="current">Original note</d:Note></xbrli:xbrl>'
+    )
+    store = AuditStore(path)
+    try:
+        assert store.register(replace(balance_source, instance=instance), FilingMetadata("bulk"))
+    finally:
+        store.close()
+
+    with duckdb.connect(str(path), read_only=True) as connection:
+        rows = connection.execute(
+            "SELECT ordinal, value_decimal, value_text, fact_id, context_json IS NOT NULL, "
+            "unit_json IS NOT NULL FROM facts WHERE filing_id = 'bulk' ORDER BY ordinal"
+        ).fetchall()
+    assert [row[0] for row in rows] == [0, 1, 2, 3]
+    assert rows[0] == (0, exact.decode(), exact.decode(), "f-assets", True, True)
+    assert rows[-1] == (3, None, "Original note", None, True, False)
 
 
 def test_original_and_amendment_are_distinct(tmp_path, balance_source):

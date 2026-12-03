@@ -20,6 +20,8 @@ from herculean_audit.xbrl.source import Source, parse_source
 
 from .model import FilingConflict, FilingMetadata, MissingFiling
 
+FACT_BATCH_SIZE = 4096
+
 
 class AuditStore:
     """Own one DuckDB writer and serialize operations on its shared connection."""
@@ -72,25 +74,8 @@ class AuditStore:
             *((fingerprint, "schema", n, c) for n, c in source.schemas.items()),
             *((fingerprint, "linkbase", n, c) for n, c in source.linkbases.items()),
         ]
-        rows = [
-            (
-                metadata.filing_id,
-                index,
-                f.concept,
-                f.context_id,
-                json.dumps(asdict(context))
-                if (context := filing.contexts.get(f.context_id))
-                else None,
-                json.dumps(asdict(unit)) if (unit := filing.units.get(f.unit_id)) else None,
-                f.id,
-                f.line,
-                str(f.decimals) if f.decimals is not None else None,
-                str(f.value) if f.value is not None else None,
-                f.raw_value,
-                f.nil,
-            )
-            for index, f in enumerate(filing.facts)
-        ]
+        contexts = {key: json.dumps(asdict(value)) for key, value in filing.contexts.items()}
+        units = {key: json.dumps(asdict(value)) for key, value in filing.units.items()}
         with self._transaction() as db:
             if self._already_registered(metadata, fingerprint):
                 return False
@@ -107,9 +92,27 @@ class AuditStore:
                 "INSERT INTO source_documents VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
                 documents,
             )
-            if rows:
-                db.executemany(
-                    "INSERT INTO facts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows
+            for start in range(0, len(filing.facts), FACT_BATCH_SIZE):
+                batch = filing.facts[start : start + FACT_BATCH_SIZE]
+                rows = [
+                    {
+                        "ordinal": index,
+                        "concept": fact.concept,
+                        "context_id": fact.context_id,
+                        "context_json": contexts.get(fact.context_id),
+                        "unit_json": units.get(fact.unit_id),
+                        "fact_id": fact.id,
+                        "source_line": fact.line,
+                        "decimals": str(fact.decimals) if fact.decimals is not None else None,
+                        "value_decimal": str(fact.value) if fact.value is not None else None,
+                        "value_text": fact.raw_value,
+                        "is_nil": fact.nil,
+                    }
+                    for index, fact in enumerate(batch, start)
+                ]
+                db.execute(
+                    "INSERT INTO facts BY NAME SELECT ? AS filing_id, unnest(?, recursive := true)",
+                    [metadata.filing_id, rows],
                 )
         return True
 
