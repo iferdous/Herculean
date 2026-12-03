@@ -13,11 +13,11 @@ function Amount({ name, value }: { name: string; value: string | null }) {
   return <div><dt>{name}</dt><dd>{grouped(value)}</dd></div>;
 }
 
-function Calculation({ check }: { check: Check }) {
+function Calculation({ check, period }: { check: Check; period?: string }) {
   return (
     <details className="calculation">
       <summary>
-        <span><b>{conceptName(check.parent)}</b><small>{check.context_id} · {check.unit_id}{check.status === "passed" && ` · ${grouped(check.reported)}`}</small></span>
+        <span><b>{conceptName(check.parent)}</b><small title={check.context_id}>{period ?? check.context_id} · {check.unit_id}{check.status === "passed" && ` · ${grouped(check.reported)}`}</small></span>
         <span className={`verdict ${check.status}`}>{verdicts[check.status]}</span>
       </summary>
       <div className="calc-expanded">
@@ -76,6 +76,7 @@ export function Evidence({ report, title, explain }: {
   explain?: () => void;
 }) {
   const kinds: Record<string, string> = {
+    "benchmark-evidence": "Published filing",
     synthetic: "Synthetic fixture",
     "public-replay": "Public filing replay",
     edgar: "SEC filing",
@@ -101,6 +102,9 @@ export function Evidence({ report, title, explain }: {
         <div><dt>Facts read</dt><dd>{report.facts_count}</dd></div>
       </dl>
 
+      {report.source_kind === "benchmark-evidence" && (
+        <p className="source-note">Saved failures from the SEC filing. The counts cover the full filing audit.</p>
+      )}
       {report.source_kind === "public-replay" && (
         <p className="source-note">Three published balance-sheet values replayed in a reconstructed XBRL fixture.</p>
       )}
@@ -118,7 +122,9 @@ export function Evidence({ report, title, explain }: {
             <Amount name="Difference" value={String(finding.difference ?? "—")} />
             <Amount name="Tolerance" value={finding.tolerance} />
           </dl>
-          <p className="provenance">Source XML line {finding.line}
+          <p className="provenance" title={finding.context_id}>
+            {report.reporting_periods?.[finding.context_id] && <>{report.reporting_periods[finding.context_id]} · </>}
+            Source XML line {finding.line}
             {finding.fact_id && <> · <code>{finding.fact_id}</code></>}
           </p>
           {report.run_id && <SourceExcerpt key={report.run_id} report={report} line={finding.line} />}
@@ -136,7 +142,7 @@ export function Evidence({ report, title, explain }: {
       )}
       <h3 className="network-title">Calculation relationships</h3>
       {report.checks.length ? report.checks.map((check) => (
-        <Calculation key={`${check.role}-${check.arcrole}-${check.parent}-${check.parent_line}`} check={check} />
+        <Calculation key={`${check.role}-${check.arcrole}-${check.parent}-${check.parent_line}`} check={check} period={report.reporting_periods?.[check.context_id]} />
       )) : <p className="source-note">No calculation relationships were tested.</p>}
       {report.issues.length > 0 && (
         <details className="coverage">

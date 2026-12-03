@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { auditFiling, auditUpload, getEvaluation, getFilings, getHealth } from "./api";
 import savedReports from "./demo-data.json";
+import benchmarkCase from "./benchmark-case.json";
 import { Evidence } from "./Evidence";
 import { Scoreboard } from "./Evaluation";
 import type { Evaluation, Filing, Report } from "./model";
 import { UseCases } from "./UseCases";
 
-const snapshots = savedReports as Record<string, Report>;
+const snapshots = { ...savedReports, [benchmarkCase.filing_id]: benchmarkCase } as Record<string, Report>;
 const samples = [
   { id: "sample-mismatch", title: "Synthetic mismatch", detail: "Controlled failure · USD" },
+  { id: benchmarkCase.filing_id, title: "NFiniTi · FY 2023", detail: "SEC cash-flow finding · Saved evidence" },
   { id: "replay-aapl-2023", title: "Apple · FY 2023", detail: "SEC balance sheet · Public replay" },
   { id: "replay-msft-2023", title: "Microsoft · FY 2023", detail: "SEC balance sheet · Public replay" },
 ];

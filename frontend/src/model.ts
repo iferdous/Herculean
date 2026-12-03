@@ -40,6 +40,7 @@ export type Report = {
   source_url: string | null;
   facts_count: number;
   context_count: number;
+  reporting_periods?: Record<string, string>;
   engine_version: string;
   run_id?: string;
   cached?: boolean;
@@ -75,10 +76,30 @@ type Score = {
   f1: number | null;
 };
 
+export type SnapshotEvaluation = {
+  kind: "herculean_snapshot_label_recovery";
+  filing_folders: number;
+  labelled_folders: number;
+  label_rows: number;
+  family_results: Record<string, Record<string, number>>;
+  calculation_expected_sum_matches: number;
+  calculation_example: {
+    filing: string;
+    source_url: string;
+    concept: string;
+    reported: string;
+    expected: string;
+    difference: string;
+    tolerance: string;
+    unit: string;
+    line: number;
+  } | null;
+};
+
 export type Evaluation = {
   status: "pending" | "measured";
   reason?: string;
-  results?: {
+  results?: SnapshotEvaluation | {
     filings: number;
     unlabelled_filing_flag_rate: number | null;
     unsupported_labelled_rules: string[];
