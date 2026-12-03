@@ -9,12 +9,20 @@ from herculean_audit.xbrl.model import Filing
 
 from . import balance, calculations, dates
 from .model import Finding
+from .sign import SignCatalog, sign_findings
 
 RULE_VERSIONS = {
     "CALC_SUM": calculations.VERSION,
     **{rule: balance.VERSION for rule, _, _ in balance.IDENTITIES},
     **{f"DQC.US.0005.{suffix}": dates.VERSION for suffix in ("17", "48", "49")},
 }
+
+
+def rule_versions(sign_catalog: SignCatalog | None = None) -> dict[str, str]:
+    """List cache-relevant rule coverage and configuration."""
+    if sign_catalog:
+        return {**RULE_VERSIONS, "DQC.US.0015": sign_catalog.version}
+    return dict(RULE_VERSIONS)
 
 
 @dataclass(frozen=True)
@@ -49,7 +57,7 @@ def _json_values(value):
     return value
 
 
-def audit(filing: Filing) -> AuditReport:
+def audit(filing: Filing, sign_catalog: SignCatalog | None = None) -> AuditReport:
     """Run the calculation replay and the supported US-GAAP checks."""
     checks = run_calculations(filing)
     findings = [
@@ -57,6 +65,8 @@ def audit(filing: Filing) -> AuditReport:
         *balance.balance_findings(filing),
         *dates.date_findings(filing),
     ]
+    if sign_catalog:
+        findings.extend(sign_findings(filing, sign_catalog))
     return AuditReport(
         filing.id,
         len(filing.facts),
