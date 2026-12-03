@@ -215,6 +215,15 @@ class AuditStore:
             "source_url": filing["source_url"],
         }
 
+    def latest_report(self, identity: str) -> dict | None:
+        """Read the newest persisted report without creating an audit event."""
+        filing = self.filing(identity)
+        rows = self._select_records(
+            "SELECT report FROM audit_results WHERE filing_id = ? ORDER BY created_at DESC LIMIT 1",
+            [filing["filing_id"]],
+        )
+        return json.loads(rows[0]["report"]) if rows else None
+
     def run_record(self, run_id: str) -> dict:
         """Return one historical audit event without replaying the filing."""
         rows = self._select_records("SELECT * FROM audit_runs WHERE run_id = ?", [run_id])
