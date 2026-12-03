@@ -1,0 +1,79 @@
+[
+  {
+    "id": "rtb-digital",
+    "title": "RTB Digital · Dollars tagged as shares",
+    "workflow": "Filing preparation and amendment review",
+    "summary": "RTB Digital’s June 2026 quarterly report described a $15 million cap on a price protection feature. The company amended Note 2 because the original machine-readable filing used a shares unit.",
+    "impact": "A reviewer can hold the affected item before release, or reconcile the amended accession before updating downstream data.",
+    "provenance": "Reconstructed facts from the issuer’s explanation and the two published filings. The XBRL identifiers are fixture identifiers.",
+    "expected": {"value": "15000000", "unit": "USD"},
+    "observations": [
+      {
+        "label": "Original 10-Q",
+        "accession": "0001185185-26-003545",
+        "url": "https://www.sec.gov/Archives/edgar/data/1419275/000118518526003545/rtb10q063026.htm",
+        "value": "15000000",
+        "unit": "shares",
+        "instant": "2026-06-30"
+      },
+      {
+        "label": "Amended 10-Q/A",
+        "accession": "0001185185-26-004069",
+        "url": "https://www.sec.gov/Archives/edgar/data/1419275/000118518526004069/rtb10qa1063026.htm",
+        "value": "15000000",
+        "unit": "USD",
+        "instant": "2026-06-30"
+      }
+    ]
+  },
+  {
+    "id": "sec-share-scale",
+    "title": "SEC staff example · Share count off by 1,000×",
+    "workflow": "Data ingestion quality gate",
+    "summary": "SEC staff described a scaling error where 555,555,000 outstanding shares were tagged as 555,555. The unit remained shares, so a unit-only check would pass.",
+    "impact": "A pipeline can route the count to a reviewer before serving it to downstream tools that use outstanding share counts.",
+    "provenance": "Reconstructed from the SEC’s published example. The issuer and reporting instant are illustrative.",
+    "expected": {"value": "555555000", "unit": "shares"},
+    "observations": [
+      {
+        "label": "Underscaled tag",
+        "url": "https://www.sec.gov/newsroom/whats-new/osd-announcement-2210-dqreminder-entitycommonstocksharesoutstanding",
+        "value": "555555",
+        "unit": "shares",
+        "instant": "2022-06-30"
+      },
+      {
+        "label": "Reviewed scale",
+        "value": "555555000",
+        "unit": "shares",
+        "instant": "2022-06-30"
+      }
+    ]
+  },
+  {
+    "id": "apple-period",
+    "title": "Apple · Prior-period tagging simulation",
+    "workflow": "Time-series publishing control",
+    "summary": "Apple’s FY 2023 10-K reports $29.965 billion in cash and cash equivalents as of September 30, 2023. This replay assigns that amount to the prior fiscal-year instant to reproduce a class of context-date error reported by SEC staff.",
+    "impact": "A reviewer can prevent a correct dollar amount from overwriting a different period in a historical series.",
+    "provenance": "The amount and FY 2023 date are public filing facts. The prior-period tag is a deliberate test mutation.",
+    "expected": {"value": "29965000000", "unit": "USD", "instant": "2023-09-30"},
+    "observations": [
+      {
+        "label": "Deliberate prior-period mutation",
+        "url": "https://www.sec.gov/newsroom/whats-new/osd-announcement-011422-incorrect-context-dates",
+        "value": "29965000000",
+        "unit": "USD",
+        "instant": "2022-09-24"
+      },
+      {
+        "label": "Published balance-sheet instant",
+        "accession": "0000320193-23-000106",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+        "value": "29965000000",
+        "unit": "USD",
+        "instant": "2023-09-30"
+      }
+    ]
+  }
+]
