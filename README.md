@@ -150,4 +150,4 @@ The optional 2023 negative-value rule uses a checksum-verified published catalog
 
 </details>
 
-Herculean is a filing QA preview for extracted XBRL and selected checks. A reviewer still needs to reconcile the filing with its source disclosure and applicable reporting requirements. [Release scope and known limits](docs/validation.md)
+Herculean is a filing QA preview for extracted XBRL and selected checks. A reviewer still needs to reconcile the filing with its source disclosure and applicable reporting requirements. [Release scope and known limits](docs/validation.md) · [Interview walkthrough and evidence-backed portfolio bullets](docs/recruiter-walkthrough.md)

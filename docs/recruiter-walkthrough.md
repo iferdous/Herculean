@@ -4,9 +4,9 @@ Herculean Audit is a filing data-quality tool. It recomputes tagged financial to
 
 ## A 30-second demo
 
-1. Run the **Synthetic mismatch** case. Tagging shows assets of **$1,234,000**. Liabilities of **$800,000** plus equity of **$430,000** produce **$1,230,000**. The **$4,000** gap exceeds the **$1,500** maximum rounding gap.
-2. Expand **Assets**. Point to the reporting context, each child's weight, and the source line numbers. A reviewer can reproduce the decision from the screen.
-3. Open **Apple · FY 2023** and follow the SEC link. The reported figures pass the replay. Open **Evaluation** to show which checks have measured corpus results and which remain pending.
+1. Select **NFiniTi · FY 2023**. The filing reports **$17,507 used** in operations. The linkbase implies **$17,819 generated**, a **$35,326** discrepancy in the structured calculation.
+2. Open the cash-flow calculation evidence. Show the **−1** weight on the already negative net loss, the two source lines, and the reporting period. A reviewer can use that trace to resolve the issue before publishing a recomputed figure.
+3. Open **Evaluation**. Explain that 81 of 110 known non-dimensional calculation labels reproduced the same sum. The scores measure recovery on a pre-flagged corpus. [Original SEC filing](https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/aoix_10k.htm) · [Benchmark scope](benchmark-replay.md)
 
 ## What this changes in a real workflow
 
@@ -27,7 +27,9 @@ The two cases use published balance-sheet values in small reconstructed fixtures
 
 ## Portfolio copy
 
-> Built a deterministic XBRL validation tool in Python that recomputes SEC filing totals with decimal rounding intervals, preserves versioned audit evidence in DuckDB, and exposes a FastAPI and React review workflow.
+- Built a Python XBRL parser and deterministic calculation engine that read **210,075 tagged facts from 157** filing bundles in the pinned Herculean snapshot. The engine reproduced the exact child sum for **81 of 110** known non-dimensional calculation labels. [Parser receipt](measurements/herculean-parser-m3.json) · [Label receipt](../frontend/src/benchmark-data.json)
+- Built a batch QA gate that writes versioned JSON findings with filing hashes, source lines, and signed contributions. Running it across **157 pre-flagged filing bundles** routed **120** to review and **37** to incomplete-coverage triage. [Review contract](review-queue.md) · [Queue receipt](measurements/herculean-parser-m3.json)
+- Implemented a DuckDB-backed FastAPI audit service with hash-based caching and a React evidence viewer. On an Apple M3, median local response time was **17.9 ms** for a new three-fact bundle and **5.5 ms** for its cached replay. [Timing receipt](measurements/synthetic-api-m3.json)
 
 Four decisions worth being able to explain in an interview
 
@@ -36,4 +38,4 @@ Four decisions worth being able to explain in an interview
 - **Why separate skips and failures?** Missing components leave a calculation underdetermined. A skip reports incomplete coverage. A failure means the available complete inputs disagree beyond rounding.
 - **Why a constrained explainer?** A provider can choose which recorded evidence to emphasize. The audit and its citations remain reproducible without a model.
 
-Lead with **Use cases → RTB Digital** when someone asks why the machine-readable version matters. The original and amendment stay distinct, the amount stays 15 million, and the unit changes from shares to USD. Then run **Synthetic mismatch** to show the independent calculation engine. [Public use cases](public-use-cases.md)
+If the interviewer asks how a human-readable disclosure can disagree with its tag, open **Use cases → RTB Digital**. The original and amendment stay distinct, the amount stays 15 million, and the unit changes from shares to USD. [Public use cases](public-use-cases.md)
