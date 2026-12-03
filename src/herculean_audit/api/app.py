@@ -16,7 +16,6 @@ from herculean_audit import __version__
 from herculean_audit.explainer.budget import BudgetLedger
 from herculean_audit.explainer.explain import explain
 from herculean_audit.explainer.openai_provider import OpenAISelector
-from herculean_audit.rules.engine import RULE_VERSIONS
 from herculean_audit.store.database import AuditStore
 from herculean_audit.store.model import FilingConflict, FilingMetadata, MissingFiling
 from herculean_audit.xbrl.source import MAX_DOCUMENT_BYTES
@@ -70,7 +69,6 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.store = await run_in_threadpool(AuditStore, database)
         app.state.limiter = AuditRateLimit(requests=requests_per_minute)
         app.state.selector = OpenAISelector.from_environment()
         app.state.ledger = (
@@ -78,6 +76,7 @@ def create_app(
             if app.state.selector
             else None
         )
+        app.state.store = await run_in_threadpool(AuditStore, database)
         try:
             yield
         finally:
@@ -114,8 +113,9 @@ def create_app(
     def health(request: Request):
         return {
             "engine_version": __version__,
-            "rule_versions": RULE_VERSIONS,
+            "rule_versions": request.app.state.store.rule_versions,
             "store": request.app.state.store.counts(),
+            "paid_explainer_enabled": request.app.state.selector is not None,
         }
 
     @app.post(
@@ -194,6 +194,13 @@ def create_app(
     def calculation_tree(request: Request, filing_id: str):
         report = request.app.state.store.latest_report(filing_id)
         return {"filing_id": filing_id, "checks": report["checks"] if report else []}
+
+    @app.get("/filings/{filing_id}/source")
+    def source_excerpt(request: Request, filing_id: str, line: int = Query(..., ge=1)):
+        excerpt = request.app.state.store.source_excerpt(filing_id, line)
+        if not excerpt:
+            raise ApiError(404, "SOURCE_LINE_NOT_FOUND", "The XML line is not in this instance.")
+        return {"filing_id": filing_id, "target_line": line, "lines": excerpt}
 
     @app.get("/audit/{run_id}")
     def audit_run(request: Request, run_id: str):

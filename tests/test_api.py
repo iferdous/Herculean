@@ -83,3 +83,36 @@ def test_archive_paths_are_rejected(tmp_path):
         )
         assert response.status_code == 400
         assert response.json()["error"]["code"] == "INVALID_XBRL"
+
+
+def test_source_route_returns_the_exact_original_line(tmp_path, balance_source):
+    with TestClient(create_app(tmp_path / "audit.duckdb")) as client:
+        assert not client.get("/health").json()["paid_explainer_enabled"]
+        report = client.post(
+            "/audit",
+            content=bundle_bytes(balance_source),
+            headers={"Content-Type": "application/zip"},
+        ).json()
+        finding = report["findings"][0]
+        path = f"/filings/{report['filing_id']}/source"
+        xml = client.get(path, params={"line": finding["line"]}).json()
+        line = next(row for row in xml["lines"] if row["line"] == xml["target_line"])
+        assert "f-assets" in line["text"]
+        assert ">1234000<" in line["text"]
+        assert client.get(path, params={"line": 999}).status_code == 404
+
+
+def test_oversized_upload_is_rejected_before_parsing(tmp_path, monkeypatch):
+    from importlib import import_module
+
+    module = import_module("herculean_audit.api.app")
+    monkeypatch.setattr(module, "MAX_DOCUMENT_BYTES", 8)
+    with TestClient(create_app(tmp_path / "audit.duckdb")) as client:
+        response = client.post(
+            "/audit",
+            content=b"<document/>",
+            headers={"Content-Type": "application/xml"},
+        )
+        assert response.status_code == 413
+        assert response.json()["error"]["code"] == "PAYLOAD_TOO_LARGE"
+        assert client.get("/health").json()["store"]["filings"] == 0
