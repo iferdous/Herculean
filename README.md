@@ -2,7 +2,7 @@
 
 A deterministic XBRL review tool that traces a reported SEC filing total to the facts, weights, and rounding bounds behind it.
 
-The starter case flags a synthetic **$4,000** discrepancy. Opening the calculation shows exactly how the engine reached the result. Two additional cases replay published balance-sheet figures from Apple and Microsoft. The [recruiter walkthrough](docs/recruiter-walkthrough.md) connects those examples to real reporting and financial data workflows.
+The starter case flags a synthetic **$4,000** discrepancy. Opening the calculation shows exactly how the engine reached the result. Two additional cases replay published balance-sheet figures from Apple and Microsoft. The app also has three **Use cases** covering unit, scale, and reporting-period errors. The [recruiter walkthrough](docs/recruiter-walkthrough.md) connects those examples to real reporting and financial data workflows.
 
 [View the live-run screenshot](docs/demo-audit.png) · [Validation and limitations](docs/validation.md)
 
@@ -47,6 +47,18 @@ PYTHONPATH=src python scripts/fetch_dqc_catalog.py
 export HERCULEAN_SIGN_CATALOG=data/rules/dqc-us-0015-usgaap-2023.csv
 ```
 
+## Review a specific tagged disclosure
+
+A reviewer can check a selected fact ID against a known value, unit, and optional reporting instant. The command returns the observed fact and XML line, and exits with status 1 when the item needs review or evidence is unavailable.
+
+```bash
+PYTHONPATH=src python scripts/replay_use_cases.py --fixtures data/use-case-replays
+PYTHONPATH=src python scripts/check_disclosure.py data/use-case-replays/rtb-digital-1.xml \
+  --fact-id reviewed-fact --value 15000000 --unit USD
+```
+
+These are source-backed reconstructions that run without benchmark access. See the [public use cases](docs/public-use-cases.md) for the source and scope of each replay.
+
 ## Validation
 
 ```bash
@@ -64,7 +76,7 @@ Arelle matched **3 of 3** fact records in the synthetic filing. The public repla
 
 ## Benchmark access
 
-Complete the [Hugging Face access form](https://huggingface.co/datasets/TheFinAI/Herculean) in your own account. The helper downloads the pinned audit portion into gitignored `data/herculean/` and records a manifest. Use a read-only token with access to that dataset in `hf auth login`. The token stays in the local credential store.
+Sign in and submit the separate [Hugging Face dataset access form](https://huggingface.co/datasets/TheFinAI/Herculean). The form shares your account email and username with the dataset authors and asks you to agree to the citation terms. The helper downloads the pinned audit portion into gitignored `data/herculean/` and records a manifest. Use a read-only token with access to that dataset in `hf auth login`. The token stays in the local credential store.
 
 ```bash
 python -m pip install -r requirements-benchmark.txt

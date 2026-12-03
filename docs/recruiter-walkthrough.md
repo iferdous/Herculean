@@ -14,7 +14,7 @@ Herculean Audit is a filing data-quality tool. It recomputes tagged financial to
 
 **Data engineering team.** A downstream pipeline can quarantine flagged records before emitting a chart or financial data product. Context identity is essential. SEC staff have observed facts tagged with dates carried over from a prior-period filing. A valid-looking number can land in the wrong time series. [SEC staff observations on context dates](https://www.sec.gov/newsroom/whats-new/osd-announcement-011422-incorrect-context-dates)
 
-**Amendment tracking.** RTB Digital filed a Form 10-Q/A to correct a $15 million value that appeared correctly in the human-readable note but was tagged as shares in the machine-readable filing. Original and amended records need separate accession IDs so downstream users can trace what changed. This specific error would require a semantic unit check across the note and its tag, which is outside current rule coverage. [RTB Digital amendment disclosure](https://www.sec.gov/Archives/edgar/data/1419275/000118518526004069/R1.htm)
+**Amendment tracking.** RTB Digital filed a Form 10-Q/A to correct a $15 million value that appeared correctly in the human-readable note but was tagged as shares in the machine-readable filing. Original and amended records need separate accession IDs so downstream users can trace what changed. The reviewed-disclosure check now reproduces the mismatch in a reconstruction when the reviewer selects the fact and supplies the expected USD unit. [RTB Digital amendment disclosure](https://www.sec.gov/Archives/edgar/data/1419275/000118518526004069/rtb10qa1063026.htm)
 
 ## Replays with actual public figures
 
@@ -36,4 +36,4 @@ Four decisions worth being able to explain in an interview
 - **Why separate skips and failures?** Missing components leave a calculation underdetermined. A skip reports incomplete coverage. A failure means the available complete inputs disagree beyond rounding.
 - **Why a constrained explainer?** A provider can choose which recorded evidence to emphasize. The audit and its citations remain reproducible without a model.
 
-Lead with the 30-second demo and the portfolio bullet. Use the RTB amendment when someone asks why the machine-readable version matters.
+Lead with **Use cases → RTB Digital** when someone asks why the machine-readable version matters. The original and amendment stay distinct, the amount stays 15 million, and the unit changes from shares to USD. Then run **Synthetic mismatch** to show the independent calculation engine. [Public use cases](public-use-cases.md)
