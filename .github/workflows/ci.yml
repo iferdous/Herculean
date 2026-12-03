@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,6 +39,23 @@ jobs:
       - run: >-
           pytest -q --cov=herculean_audit.xbrl --cov=herculean_audit.calcgraph
           --cov=herculean_audit.rules --cov-fail-under=80
-      - run: python scripts/compare_arelle.py tests/fixtures/synthetic/balance
+      - run: python scripts/compare_arelle.py tests/fixtures/synthetic/balance --strict
       - run: npm --prefix frontend ci
       - run: npm --prefix frontend test && npm --prefix frontend run build
+      - if: runner.os == 'Linux'
+        run: npm --prefix frontend exec -- playwright install --with-deps chromium
+      - name: Exercise live audits and uploads in Chromium
+        if: runner.os == 'Linux'
+        env:
+          HERCULEAN_DATABASE: data/ci-smoke.duckdb
+          HERCULEAN_BROWSER: chromium
+        run: |
+          python scripts/seed_demo.py --database "$HERCULEAN_DATABASE"
+          python -m uvicorn herculean_audit.api.app:app --host 127.0.0.1 --port 8000 &
+          api_pid=$!
+          npm --prefix frontend run preview -- --port 5173 --strictPort &
+          frontend_pid=$!
+          trap 'kill "$api_pid" "$frontend_pid"' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-connrefused http://127.0.0.1:8000/health > /dev/null
+          curl --fail --silent --show-error --retry 15 --retry-connrefused http://127.0.0.1:5173/ > /dev/null
+          npm --prefix frontend run smoke
