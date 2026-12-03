@@ -62,9 +62,12 @@ Arelle matched **3 of 3** fact records in the synthetic filing. The public repla
 
 ## Benchmark access
 
-Complete the access form for the Herculean dataset and place the authorized snapshot in `data/herculean/`. Then inspect the local CSV schema, produce an inventory, and supply its actual key columns to the scorer.
+Complete the [Hugging Face access form](https://huggingface.co/datasets/TheFinAI/Herculean) in your own account. The helper downloads the pinned audit portion into gitignored `data/herculean/` and records a manifest. Use a read-only token with access to that dataset in `hf auth login`. The token stays in the local credential store.
 
 ```bash
+python -m pip install -r requirements-benchmark.txt
+hf auth login
+PYTHONPATH=src python scripts/download_benchmark.py
 PYTHONPATH=src python scripts/inventory_ground_truth.py
 PYTHONPATH=src python scripts/benchmark_parser.py data/herculean/auditing_env/XBRL
 PYTHONPATH=src python scripts/run_eval.py --help
