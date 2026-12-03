@@ -36,6 +36,7 @@ try {
   }
 
   await desktop.getByRole("radio", { name: /NFiniTi/ }).check();
+  await desktop.waitForURL((url) => url.searchParams.get("case") === "10k-aoix-20231031");
   await desktop.getByText("-35,326", { exact: true }).waitFor();
   const cashFlow = desktop.locator("details").filter({ hasText: "2022-11-01 to 2023-10-31" });
   await cashFlow.locator("summary").click();
@@ -64,6 +65,10 @@ try {
   await desktop.getByRole("cell", { name: "81", exact: true }).waitFor();
   if (staticDemo) {
     assert.deepEqual(apiRequests, []);
+    const sharedCase = new URL(baseUrl);
+    sharedCase.searchParams.set("case", "10k-aoix-20231031");
+    await desktop.goto(sharedCase.href);
+    await desktop.getByText("-35,326", { exact: true }).waitFor();
   } else {
     await desktop.getByRole("button", { name: "Audit", exact: true }).click();
     await desktop.locator("#file").setInputFiles({

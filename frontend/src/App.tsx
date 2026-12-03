@@ -28,10 +28,15 @@ function currentPage(): Page {
   return pages.find((item) => routes[item] === window.location.hash) ?? "Audit";
 }
 
+function currentSample(): string {
+  const requested = new URLSearchParams(window.location.search).get("case");
+  return samples.find((sample) => sample.id === requested)?.id ?? samples[0].id;
+}
+
 export function App() {
   const [page, setPage] = useState(currentPage);
-  const [selection, setSelection] = useState(samples[0].id);
-  const [report, setReport] = useState<Report>(snapshots[samples[0].id]);
+  const [selection, setSelection] = useState(currentSample);
+  const [report, setReport] = useState<Report>(() => snapshots[currentSample()]);
   const [filings, setFilings] = useState<Filing[]>([]);
   const [paid, setPaid] = useState(false);
   const [connected, setConnected] = useState(false);
@@ -70,7 +75,12 @@ export function App() {
   function select(id: string) {
     setSelection(id);
     setError("");
-    if (snapshots[id]) setReport(snapshots[id]);
+    if (snapshots[id]) {
+      setReport(snapshots[id]);
+      const url = new URL(window.location.href);
+      url.searchParams.set("case", id);
+      window.history.replaceState(null, "", url);
+    }
   }
 
   async function run(file?: File, explain = false) {
