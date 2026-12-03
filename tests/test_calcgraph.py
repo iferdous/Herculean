@@ -1,7 +1,9 @@
 from dataclasses import replace
 from decimal import Decimal
+from random import Random
 
 import pytest
+from lxml import etree
 
 from herculean_audit.calcgraph.walk import run_calculations
 from herculean_audit.xbrl.source import parse_source
@@ -17,6 +19,51 @@ def test_rounding_and_weighted_sum(balance_source, value, status):
     assert check.difference == Decimal(value.decode()) - Decimal("1230000")
     assert check.expected == sum(c.value * c.weight for c in check.children)
     assert check.tolerance == Decimal("1500")
+
+
+@pytest.mark.parametrize("missing_child", [False, True])
+def test_generated_bundles_preserve_signed_arithmetic_and_missing_coverage(
+    balance_source, missing_child
+):
+    random = Random(45)
+    for _ in range(128):
+        liabilities, equity = (random.randint(-100_000, 100_000) for _ in range(2))
+        weights = random.choices([-1, 1], k=2)
+        decimals = random.randint(-3, 3)
+        difference = random.choice([-5000, 0, 5000])
+        expected = liabilities * weights[0] + equity * weights[1]
+
+        instance = etree.fromstring(balance_source.instance)
+        assets_fact, liabilities_fact, equity_fact = instance.findall("{urn:herculean:demo}*")
+        for fact, value in zip(
+            (assets_fact, liabilities_fact, equity_fact),
+            (expected + difference, liabilities, equity),
+            strict=True,
+        ):
+            fact.text = str(value)
+            fact.set("decimals", str(decimals))
+        if missing_child:
+            instance.remove(equity_fact)
+
+        linkbase = etree.fromstring(balance_source.linkbases["cal"])
+        arcs = linkbase.findall(".//{http://www.xbrl.org/2003/linkbase}calculationArc")
+        for arc, weight in zip(arcs, weights, strict=True):
+            arc.set("weight", str(weight))
+
+        source = replace(
+            balance_source,
+            instance=etree.tostring(instance),
+            linkbases={"cal": etree.tostring(linkbase)},
+        )
+        (check,) = run_calculations(parse_source(source))
+        if missing_child:
+            assert check.status == "skipped"
+            assert check.reason.startswith("missing child")
+        else:
+            assert check.status == ("failed" if difference else "passed")
+            assert check.expected == expected == sum(c.value * c.weight for c in check.children)
+            assert check.difference == difference
+            assert check.tolerance == Decimal("1.5") * Decimal(10) ** -decimals
 
 
 def test_negative_weight(balance_source):
