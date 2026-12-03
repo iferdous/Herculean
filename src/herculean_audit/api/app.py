@@ -13,6 +13,9 @@ from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from herculean_audit import __version__
+from herculean_audit.explainer.budget import BudgetLedger
+from herculean_audit.explainer.explain import explain
+from herculean_audit.explainer.openai_provider import OpenAISelector
 from herculean_audit.rules.engine import RULE_VERSIONS
 from herculean_audit.store.database import AuditStore
 from herculean_audit.store.model import FilingConflict, FilingMetadata, MissingFiling
@@ -69,6 +72,12 @@ def create_app(
     async def lifespan(app: FastAPI):
         app.state.store = await run_in_threadpool(AuditStore, database)
         app.state.limiter = AuditRateLimit(requests=requests_per_minute)
+        app.state.selector = OpenAISelector.from_environment()
+        app.state.ledger = (
+            await run_in_threadpool(BudgetLedger, database.with_name("budget.sqlite"))
+            if app.state.selector
+            else None
+        )
         try:
             yield
         finally:
@@ -134,6 +143,7 @@ def create_app(
             )
         media_type = request.headers.get("content-type", "").partition(";")[0].lower()
         store = request.app.state.store
+        requested = False
         if media_type == "application/json":
             body = await _read_body(request, 4096)
             try:
@@ -143,6 +153,7 @@ def create_app(
                     422, "INVALID_REQUEST", "Provide one filing_id or filing_hash."
                 ) from exc
             result = await run_in_threadpool(store.run, payload.identity)
+            requested = payload.explain
         elif media_type in MEDIA_TYPES:
             body = await _read_body(request, MAX_DOCUMENT_BYTES)
             result = await run_in_threadpool(_register_upload, store, body, media_type)
@@ -156,7 +167,13 @@ def create_app(
             result["cached"],
             result["latency_ms"],
         )
-        return result
+        return await run_in_threadpool(
+            explain,
+            result,
+            requested=requested,
+            selector=request.app.state.selector,
+            ledger=request.app.state.ledger,
+        )
 
     @app.get("/filings")
     def filings(
