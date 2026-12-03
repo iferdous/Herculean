@@ -29,6 +29,18 @@ try {
   await desktop.getByText("Within tolerance").waitFor();
   assert.match(await desktop.getByRole("link", { name: "View SEC filing" }).getAttribute("href"),
     /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/320193\//);
+  await desktop.getByRole("button", { name: "Use cases", exact: true }).click();
+  await desktop.getByRole("heading", { name: "Filing QA use cases" }).waitFor();
+  const unitCase = desktop.locator("#rtb-digital");
+  await unitCase.getByText("15,000,000 shares", { exact: true }).waitFor();
+  await unitCase.getByText("Needs review", { exact: true }).waitFor();
+  await unitCase.getByText("Matches disclosure", { exact: true }).waitFor();
+  assert.equal(await unitCase.getByRole("link", { name: "View SEC source" }).count(), 2);
+  assert.equal(await desktop.getByText("Needs review", { exact: true }).count(), 3);
+  assert.equal(await desktop.getByText("Matches disclosure", { exact: true }).count(), 3);
+  if (screenshots) {
+    await desktop.screenshot({ path: join(screenshots, "use-cases-desktop.png"), fullPage: true });
+  }
   await desktop.getByRole("button", { name: "Evaluation", exact: true }).click();
   await desktop.getByRole("heading", { name: "Benchmark run pending" }).waitFor();
   await desktop.getByRole("button", { name: "Audit", exact: true }).click();
@@ -44,7 +56,13 @@ try {
   if (screenshots) {
     await mobile.screenshot({ path: join(screenshots, "audit-mobile.png"), fullPage: true });
   }
-  console.log("Desktop and mobile smoke checks passed.");
+  await mobile.goto(new URL("#use-cases", baseUrl).href);
+  await mobile.getByRole("heading", { name: "Filing QA use cases" }).waitFor();
+  assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390);
+  if (screenshots) {
+    await mobile.screenshot({ path: join(screenshots, "use-cases-mobile.png"), fullPage: true });
+  }
+  console.log("Desktop and mobile smoke checks passed, including the public-source replays.");
 } finally {
   await browser.close();
 }
