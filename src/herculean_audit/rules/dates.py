@@ -20,7 +20,8 @@ def _date(text: str | None) -> date | None:
         return None
 
 
-def _dei_values(filing: Filing, name: str) -> set[str]:
+def document_values(filing: Filing, name: str) -> set[str]:
+    """Collect non-nil DEI metadata outside dimensional contexts."""
     return {
         f.raw_value
         for f in filing.facts
@@ -33,8 +34,8 @@ def _dei_values(filing: Filing, name: str) -> set[str]:
 
 def date_findings(filing: Filing) -> list[Finding]:
     """Compare supported disclosure contexts with one unambiguous reporting period."""
-    form = _dei_values(filing, "DocumentType")
-    periods = _dei_values(filing, "DocumentPeriodEndDate")
+    form = document_values(filing, "DocumentType")
+    periods = document_values(filing, "DocumentPeriodEndDate")
     if len(form) != 1 or not form <= PERIODIC_FORMS or len(periods) != 1:
         return []
     end = _date(next(iter(periods)))
