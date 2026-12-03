@@ -9,6 +9,9 @@ description = "Reproducible financial filing consistency checks"
 requires-python = ">=3.11"
 dynamic = ["dependencies"]
 
+[project.scripts]
+herculean-review = "herculean_audit.review.cli:main"
+
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
 
