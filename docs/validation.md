@@ -15,7 +15,11 @@ The second preview includes the authorized full-folder run. See [the pinned corp
 
 ## Local measurements
 
-On an Apple M3 with Python 3.13.7, **46 tests passed** and the XBRL, calculation and rule modules had **87.73% line coverage**. The production frontend build and desktop and mobile browser smoke checks passed.
+On an Apple M3 with Python 3.13.7, **61 tests passed** and the XBRL, calculation, and rule modules had **88.52% line coverage** on `main`. The suite includes 256 generated filing bundles that vary signed weights, rounding precision, and missing children. The frontend production build and desktop and mobile browser smoke checks passed.
+
+A fresh GitHub clone of `v0.1.0-preview.2` installed through the README commands, reproduced the original and amended RTB decisions, and wrote the expected $4,000 finding to a batch queue. The source-backed fixtures run without Hugging Face credentials.
+
+Two full 157-folder queue runs with `PYTHONHASHSEED` set to `71` and `83` produced byte-identical JSON with the same input paths and rule catalog. Replaying the snapshot label scorer also reproduced the committed evaluation JSON byte for byte. [Evaluation receipt](../frontend/src/benchmark-data.json)
 
 | Synthetic API path | Runs | P50 | P95 |
 | --- | ---: | ---: | ---: |
@@ -26,7 +30,7 @@ The harness measured end-to-end local TestClient requests with DuckDB persistenc
 
 ## Interpretation
 
-The dataset card reports 158 filing folders and 4,959 assertions. These are published coverage figures. The repository scorer requires an explicit key derived from the available files and reports overlap with observed labels. It reports a flag rate on unlabelled filings and leaves verified negative cases unmeasured until a negative set exists. [Herculean dataset card](https://huggingface.co/datasets/TheFinAI/Herculean)
+The dataset card reports 158 filings and 4,959 assertions. The pinned download contains 157 folders and 362 assertion rows. The snapshot scorer matches reported facts with observed labels. Precision and false-positive rate require independent negative cases. [Herculean dataset card](https://huggingface.co/datasets/TheFinAI/Herculean) · [Snapshot comparison](benchmark-replay.md)
 
 The DQC preview covers three balance identities and three reporting-date cases derived from the 2023 sources. The optional 0015 check uses a locally fetched, hash-pinned US-GAAP 2023 catalog with 6,390 concept IDs and runs only for eligible undimensioned periodic-report facts. The scope excludes dimension-specific rules and exceptions that require broader taxonomy processing. [XBRL US DQC v31.0.6 source](https://github.com/DataQualityCommittee/dqc_us_rules/tree/v31.0.6)
 
