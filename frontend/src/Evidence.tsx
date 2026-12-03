@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { getSource } from "./api";
 import { conceptName, grouped } from "./format.mjs";
 import type { Check, Report } from "./model";
 
@@ -43,7 +45,36 @@ function Calculation({ check }: { check: Check }) {
   );
 }
 
-export function Evidence({ report, title }: { report: Report; title?: string }) {
+function SourceExcerpt({ report, line }: { report: Report; line: number }) {
+  const [source, setSource] = useState<Awaited<ReturnType<typeof getSource>> | null>(null);
+  const [status, setStatus] = useState("");
+  async function load() {
+    setStatus("Loading source…");
+    try {
+      setSource(await getSource(report.filing_id, line));
+      setStatus("");
+    } catch {
+      setStatus("The source excerpt is unavailable.");
+    }
+  }
+  return (
+    <div className="xml-source">
+      {!source && <button className="text-button" onClick={() => void load()}>Show XML excerpt</button>}
+      {status && <p className="provenance" role="status">{status}</p>}
+      {source && <pre aria-label="Source XML excerpt">{source.lines.map((entry) => (
+        <span key={entry.line} className={entry.line === line ? "target-line" : undefined}>
+          {entry.line} {entry.text}{entry.truncated && "…"}{"\n"}
+        </span>
+      ))}</pre>}
+    </div>
+  );
+}
+
+export function Evidence({ report, title, explain }: {
+  report: Report;
+  title?: string;
+  explain?: () => void;
+}) {
   const kinds: Record<string, string> = {
     synthetic: "Synthetic fixture",
     "public-replay": "Public filing replay",
@@ -90,9 +121,19 @@ export function Evidence({ report, title }: { report: Report; title?: string }) 
           <p className="provenance">Source XML line {finding.line}
             {finding.fact_id && <> · <code>{finding.fact_id}</code></>}
           </p>
+          {report.run_id && <SourceExcerpt key={report.run_id} report={report} line={finding.line} />}
+          {report.explanations[index]?.mode === "model-selected" && (
+            <p>{report.explanations[index].text}</p>
+          )}
         </article>
       ))}
 
+      {explain && report.findings.length > 0 && (
+        <button className="text-button paid-action" onClick={explain}>Explain first finding (paid)</button>
+      )}
+      {["budget", "fallback", "unavailable"].includes(report.explanation_status) && (
+        <p className="source-note" role="status">Showing local evidence. Model explanation {report.explanation_status === "budget" ? "budget reached" : "unavailable"}.</p>
+      )}
       <h3 className="network-title">Calculation relationships</h3>
       {report.checks.length ? report.checks.map((check) => (
         <Calculation key={`${check.role}-${check.arcrole}-${check.parent}-${check.parent_line}`} check={check} />

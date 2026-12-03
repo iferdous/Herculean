@@ -16,6 +16,8 @@ try {
   await desktop.getByRole("button", { name: "Run audit" }).click();
   assert.equal((await response).status(), 200);
   await desktop.getByText("1,234,000", { exact: true }).waitFor();
+  await desktop.getByRole("button", { name: "Show XML excerpt" }).click();
+  await desktop.locator(".target-line").getByText(/1234000/).waitFor();
   await desktop.getByText("Mismatch", { exact: true }).click();
   await desktop.getByRole("cell", { name: "800,000" }).waitFor();
   if (screenshots) {

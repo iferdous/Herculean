@@ -21,11 +21,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const getFilings = () => request<{ items: Filing[] }>("/filings");
 export const getEvaluation = () => request<Evaluation>("/eval");
-export const auditFiling = (id: string) =>
+export const auditFiling = (id: string, explain = false) =>
   request<Report>("/audit", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ filing_id: id }),
+    body: JSON.stringify({ filing_id: id, explain }),
   });
 export const auditUpload = (file: File) =>
   request<Report>("/audit", {
@@ -35,3 +35,9 @@ export const auditUpload = (file: File) =>
     },
     body: file,
   });
+
+export const getHealth = () => request<{ paid_explainer_enabled: boolean }>("/health");
+export const getSource = (id: string, line: number) =>
+  request<{ lines: { line: number; text: string; truncated: boolean }[] }>(
+    `/filings/${encodeURIComponent(id)}/source?line=${line}`,
+  );

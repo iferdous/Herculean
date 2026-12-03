@@ -48,8 +48,10 @@ export type Report = {
   findings: Finding[];
   checks: Check[];
   issues: string[];
+  explanation_status: string;
   explanations: {
     finding_index: number;
+    mode: "template" | "model-selected";
     selected_citation: string;
     text: string;
     citations: { key: string; line: number; fact_id: string | null }[];

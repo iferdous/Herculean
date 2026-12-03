@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { auditFiling, auditUpload, getEvaluation, getFilings } from "./api";
+import { auditFiling, auditUpload, getEvaluation, getFilings, getHealth } from "./api";
 import savedReports from "./demo-data.json";
 import { Evidence } from "./Evidence";
 import { Scoreboard } from "./Evaluation";
@@ -19,6 +19,7 @@ export function App() {
   const [selection, setSelection] = useState(samples[0].id);
   const [report, setReport] = useState<Report>(snapshots[samples[0].id]);
   const [filings, setFilings] = useState<Filing[]>([]);
+  const [paid, setPaid] = useState(false);
   const [connected, setConnected] = useState(false);
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [error, setError] = useState("");
@@ -27,6 +28,7 @@ export function App() {
   useEffect(() => {
     getFilings().then(({ items }) => { setFilings(items); setConnected(true); }).catch(() => {});
     getEvaluation().then(setEvaluation).catch(() => {});
+    getHealth().then((status) => setPaid(status.paid_explainer_enabled)).catch(() => {});
   }, []);
 
   const options = [
@@ -47,7 +49,7 @@ export function App() {
     if (snapshots[id]) setReport(snapshots[id]);
   }
 
-  async function run(file?: File) {
+  async function run(file?: File, explain = false) {
     setError("");
     if (file && file.size > 50 * 1024 * 1024) {
       setError("The maximum upload size is 50 MiB.");
@@ -59,7 +61,7 @@ export function App() {
     }
     setBusy(true);
     try {
-      const result = file ? await auditUpload(file) : await auditFiling(selection);
+      const result = file ? await auditUpload(file) : await auditFiling(explain ? report.filing_id : selection, explain);
       setReport(result);
       if (file) setSelection(result.filing_id);
       if (file) {
@@ -122,7 +124,10 @@ export function App() {
                 <div aria-live="polite">{busy && <p className="provenance">Reading facts and running checks.</p>}</div>
                 {error && <p role="alert" className="error">{error}</p>}
               </section>
-              <Evidence report={report} title={reportTitle} />
+              <Evidence report={report} title={reportTitle}
+                explain={paid && !busy && report.run_id &&
+                  ["synthetic", "public-replay", "edgar"].includes(report.source_kind)
+                  ? () => void run(undefined, true) : undefined} />
             </div>
           </>
         )}
