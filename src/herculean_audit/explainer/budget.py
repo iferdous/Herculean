@@ -27,7 +27,11 @@ class BudgetLedger:
 
     def __init__(self, path: Path, cap: Decimal | None = None):
         self.path = path
-        cap = cap if cap is not None else Decimal(os.getenv("HERCULEAN_LLM_CAP_USD", "20"))
+        cap = (
+            cap
+            if cap is not None
+            else Decimal(os.getenv("HERCULEAN_LLM_CAP_USD", str(DEFAULT_CAP_USD)))
+        )
         self.cap = int(cap * NANODOLLARS) if cap.is_finite() and cap >= 0 else -1
         if self.cap < 0:
             raise ValueError("Invalid budget cap")
