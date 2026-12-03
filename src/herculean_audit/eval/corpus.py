@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from herculean_audit import __version__
-from herculean_audit.rules.engine import RULE_VERSIONS, audit
+from herculean_audit.rules.engine import RULE_VERSIONS, audit, rule_versions
+from herculean_audit.rules.sign import configured_sign_catalog
 from herculean_audit.rules.taxonomy import local_name
 from herculean_audit.xbrl.source import load_source, parse_source
 
@@ -56,12 +57,16 @@ def run_corpus(csv_path: Path, columns: Labels) -> dict:
     if unrecognized:
         raise ValueError(f"Filing labels must match local folder names: {sorted(unrecognized)[:5]}")
     labelled_rules = {k.rule for k in labels}
-    supported_rules = labelled_rules & RULE_VERSIONS.keys()
+    sign_catalog = configured_sign_catalog()
+    known_rules = set(RULE_VERSIONS)
+    if sign_catalog:
+        known_rules.update(f"DQC.US.0015.{suffix}" for suffix in sign_catalog.rules.values())
+    supported_rules = labelled_rules & known_rules
     if not supported_rules:
         raise ValueError("No exact rule IDs overlap. Inspect assertion identifiers before scoring.")
     predictions: Counter[AssertionKey] = Counter()
     for name, folder in sorted(folders.items()):
-        report = audit(parse_source(load_source(folder), name))
+        report = audit(parse_source(load_source(folder), name), sign_catalog)
         for finding in report.findings:
             if finding.rule_id in supported_rules:
                 predictions[
@@ -79,7 +84,7 @@ def run_corpus(csv_path: Path, columns: Labels) -> dict:
     return {
         "scope": "agreement with observed assertions",
         "engine_version": __version__,
-        "rule_versions": RULE_VERSIONS,
+        "rule_versions": rule_versions(sign_catalog),
         "filings": len(folders),
         "unsupported_labelled_rules": sorted(labelled_rules - supported_rules),
         "unlabelled_filings": len(unlabeled),

@@ -5,8 +5,8 @@ from collections import Counter
 from pathlib import Path
 
 from herculean_audit.rules.engine import audit
+from herculean_audit.rules.sign import configured_sign_catalog
 from herculean_audit.xbrl.source import load_source, parse_source
-from herculean_audit.xbrl.xml import XbrlError
 
 
 def main() -> None:
@@ -17,9 +17,9 @@ def main() -> None:
     args = parser.parse_args()
     try:
         filing = parse_source(load_source(args.filing), args.filing.name)
-    except (OSError, XbrlError) as exc:
+        report = audit(filing, configured_sign_catalog())
+    except (OSError, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
-    report = audit(filing)
     checks = report.checks
     counts = Counter(check.status for check in checks)
     print(f"{filing.id} | {len(filing.facts)} facts | {len(filing.contexts)} contexts")
