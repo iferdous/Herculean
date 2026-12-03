@@ -1,0 +1,13 @@
+{
+  "fixture": "synthetic balance sheet, 3 facts",
+  "requests_per_path": 30,
+  "cold_upload": {
+    "p50_ms": 17.912,
+    "p95_ms": 22.322
+  },
+  "cached_replay": {
+    "p50_ms": 5.45,
+    "p95_ms": 7.644
+  },
+  "cache_hit_rate": 0.5
+}
