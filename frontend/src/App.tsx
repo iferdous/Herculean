@@ -4,6 +4,7 @@ import savedReports from "./demo-data.json";
 import { Evidence } from "./Evidence";
 import { Scoreboard } from "./Evaluation";
 import type { Evaluation, Filing, Report } from "./model";
+import { UseCases } from "./UseCases";
 
 const snapshots = savedReports as Record<string, Report>;
 const samples = [
@@ -11,11 +12,21 @@ const samples = [
   { id: "replay-aapl-2023", title: "Apple · FY 2023", detail: "SEC balance sheet · Public replay" },
   { id: "replay-msft-2023", title: "Microsoft · FY 2023", detail: "SEC balance sheet · Public replay" },
 ];
-const pages = ["Audit", "Evaluation", "About"] as const;
+const pages = ["Audit", "Use cases", "Evaluation", "About"] as const;
 type Page = typeof pages[number];
+const routes: Record<Page, string> = {
+  Audit: "#audit",
+  "Use cases": "#use-cases",
+  Evaluation: "#evaluation",
+  About: "#about",
+};
+
+function currentPage(): Page {
+  return pages.find((item) => routes[item] === window.location.hash) ?? "Audit";
+}
 
 export function App() {
-  const [page, setPage] = useState<Page>("Audit");
+  const [page, setPage] = useState(currentPage);
   const [selection, setSelection] = useState(samples[0].id);
   const [report, setReport] = useState<Report>(snapshots[samples[0].id]);
   const [filings, setFilings] = useState<Filing[]>([]);
@@ -29,6 +40,15 @@ export function App() {
     getFilings().then(({ items }) => { setFilings(items); setConnected(true); }).catch(() => {});
     getEvaluation().then(setEvaluation).catch(() => {});
     getHealth().then((status) => setPaid(status.paid_explainer_enabled)).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const navigate = () => {
+      setPage(currentPage());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
   }, []);
 
   const options = [
@@ -82,7 +102,7 @@ export function App() {
         <nav aria-label="Workspace navigation">
           {pages.map((item) => (
             <button key={item} aria-current={item === page ? "page" : undefined}
-              onClick={() => setPage(item)}>{item}</button>
+              onClick={() => { window.location.hash = routes[item]; }}>{item}</button>
           ))}
         </nav>
         <a className="project-link" href="https://github.com/iferdous/Herculean">Source on GitHub</a>
@@ -131,6 +151,7 @@ export function App() {
             </div>
           </>
         )}
+        {page === "Use cases" && <UseCases />}
         {page === "Evaluation" && <Scoreboard evaluation={evaluation} />}
         {page === "About" && (
           <section className="document-panel">
