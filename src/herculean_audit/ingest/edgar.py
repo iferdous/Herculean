@@ -9,8 +9,7 @@ from time import sleep
 import httpx
 
 from herculean_audit.store.model import FilingMetadata
-from herculean_audit.xbrl.linkbases import LINK_NAMES
-from herculean_audit.xbrl.source import MAX_DOCUMENT_BYTES, Source
+from herculean_audit.xbrl.source import MAX_DOCUMENT_BYTES, Source, related_linkbases
 
 from .pacing import EDGAR_PACER, RequestPacer
 
@@ -137,19 +136,23 @@ class EdgarClient:
         archive = f"{WWW}/Archives/edgar/data/{int(cik)}/{accession.replace('-', '')}"
         prefix = PurePosixPath(document).stem
         manifest = self._json(f"{archive}/index.json").get("directory", {}).get("item", [])
-        names = {item.get("name") for item in manifest}
+        names = {
+            name
+            for item in manifest
+            if isinstance(item, dict)
+            and isinstance(name := item.get("name"), str)
+            and DOC_NAME.fullmatch(name)
+        }
         instance_name = f"{prefix}_htm.xml"
         if instance_name not in names:
             raise EdgarError("No extracted instance exists in the archive manifest")
         instance = self._get(f"{archive}/{instance_name}")
-        schemas = {}
-        schema_name = f"{prefix}.xsd"
-        if schema_name in names:
-            schemas[schema_name] = self._get(f"{archive}/{schema_name}")
+        schemas = {
+            name: self._get(f"{archive}/{name}") for name in sorted(names) if name.endswith(".xsd")
+        }
         linkbases = {
             kind: self._get(f"{archive}/{name}")
-            for kind in LINK_NAMES
-            if (name := f"{prefix}_{kind}.xml") in names
+            for kind, name in related_linkbases(instance_name, instance, names).items()
         }
         return Source(instance, schemas, linkbases), FilingMetadata(
             filing_id=accession,

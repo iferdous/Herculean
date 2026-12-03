@@ -28,7 +28,8 @@ def test_403_not_retried():
     assert events[0][1] == 403
 
 
-def test_resolves_and_downloads_expected_periodic_documents(balance_source):
+@pytest.mark.parametrize("primary", ["demo", "quarterly-report-amendment"])
+def test_resolves_and_downloads_expected_periodic_documents(balance_source, primary):
     def handler(request):
         assert request.headers["User-Agent"] == ABOUT
         path = request.url.path
@@ -43,7 +44,7 @@ def test_resolves_and_downloads_expected_periodic_documents(balance_source):
                             "form": ["10-K"],
                             "reportDate": ["2023-09-30"],
                             "filingDate": ["2023-11-01"],
-                            "primaryDocument": ["demo.htm"],
+                            "primaryDocument": [f"{primary}.htm"],
                         }
                     },
                 },
@@ -54,14 +55,14 @@ def test_resolves_and_downloads_expected_periodic_documents(balance_source):
                 json={
                     "directory": {
                         "item": [
-                            {"name": "demo_htm.xml"},
+                            {"name": f"{primary}_htm.xml"},
                             {"name": "demo.xsd"},
                             {"name": "demo_cal.xml"},
                         ]
                     }
                 },
             )
-        if path.endswith("/demo_htm.xml"):
+        if path.endswith(f"/{primary}_htm.xml"):
             return httpx.Response(200, content=balance_source.instance)
         if path.endswith("/demo_cal.xml"):
             return httpx.Response(200, content=balance_source.linkbases["cal"])
