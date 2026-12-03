@@ -26,3 +26,6 @@ select = ["E", "F", "I", "UP"]
 testpaths = ["tests"]
 addopts = "-m 'not integration'"
 markers = ["integration: requires a local benchmark corpus or public SEC data"]
+
+[tool.setuptools.package-data]
+"herculean_audit.store" = ["migrations/*.sql"]
