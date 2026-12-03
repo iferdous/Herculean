@@ -1,30 +1,36 @@
-"""Measure cold upload and warm replay on one explicitly synthetic filing."""
+"""Measure cold upload and cached replay with local, reproducible filing bundles."""
 
 import argparse
 import io
 import json
 import tempfile
 from pathlib import Path
+from platform import machine, python_version, system
 from statistics import median, quantiles
 from time import perf_counter
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from fastapi.testclient import TestClient
 
 from herculean_audit.api.app import create_app
+from herculean_audit.xbrl.source import load_source, related_linkbases
 
 FIXTURE = Path(__file__).resolve().parents[1] / "tests/fixtures/synthetic/balance"
 
 
-def _archive(index: int) -> bytes:
+def _archive(folder: Path) -> tuple[str, bytes]:
+    source = load_source(folder)
+    names = {path.name for path in folder.iterdir() if path.is_file()}
+    instance = source.instance_name
+    linkbases = related_linkbases(instance, source.instance, names)
     buffer = io.BytesIO()
-    with ZipFile(buffer, "w") as archive:
-        for path in sorted(FIXTURE.iterdir()):
-            content = path.read_bytes()
-            if path.name.endswith("_htm.xml"):
-                content += f"\n<!-- benchmark sample {index} -->\n".encode()
-            archive.writestr(path.name, content)
-    return buffer.getvalue()
+    with ZipFile(buffer, "w", compression=ZIP_DEFLATED) as archive:
+        archive.writestr(instance, source.instance)
+        for name, content in source.schemas.items():
+            archive.writestr(name, content)
+        for kind, name in linkbases.items():
+            archive.writestr(name, source.linkbases[kind])
+    return source.fingerprint, buffer.getvalue()
 
 
 def _measure(client, **kwargs):
@@ -42,39 +48,50 @@ def _stats(values: list[float]) -> dict:
     }
 
 
+def _benchmark(folder: Path, iterations: int, directory: Path) -> dict:
+    fingerprint, bundle = _archive(folder)
+    cold, warm = [], []
+    for index in range(iterations):
+        database = directory / f"run-{index}.duckdb"
+        with TestClient(create_app(database, requests_per_minute=2)) as client:
+            fresh, elapsed = _measure(
+                client, content=bundle, headers={"Content-Type": "application/zip"}
+            )
+            cold.append(elapsed)
+            cached, elapsed = _measure(client, json={"filing_hash": fingerprint})
+            warm.append(elapsed)
+            assert fresh["filing_hash"] == fingerprint
+            assert not fresh["cached"] and cached["cached"]
+            for field in ("findings", "checks", "summary"):
+                assert fresh[field] == cached[field]
+        database.unlink()
+    return {
+        "filing": folder.name,
+        "bundle_sha256": fingerprint,
+        "zip_bytes": len(bundle),
+        "facts": fresh["facts_count"],
+        "calculation_checks": len(fresh["checks"]),
+        "cold_upload": _stats(cold),
+        "cached_replay": _stats(warm),
+    }
+
+
 def main() -> None:
     """Report request timing separately for uploads and persistent cache hits."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--iterations", type=int, default=30)
+    parser.add_argument("folders", type=Path, nargs="*", default=[FIXTURE])
+    parser.add_argument("--iterations", type=int, default=10, help="Request pairs per filing")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.iterations < 2:
         parser.error("Use at least two iterations.")
-    cold, warm = [], []
-    with (
-        tempfile.TemporaryDirectory() as directory,
-        TestClient(
-            create_app(
-                Path(directory) / "audit.duckdb",
-                requests_per_minute=2 * args.iterations,
-            )
-        ) as client,
-    ):
-        for index in range(args.iterations):
-            fresh, elapsed = _measure(
-                client, content=_archive(index), headers={"Content-Type": "application/zip"}
-            )
-            cold.append(elapsed)
-            cached, elapsed = _measure(client, json={"filing_hash": fresh["filing_hash"]})
-            warm.append(elapsed)
-            assert not fresh["cached"] and cached["cached"]
-            assert fresh["findings"] == cached["findings"]
+    with tempfile.TemporaryDirectory() as directory:
+        profiles = [_benchmark(folder, args.iterations, Path(directory)) for folder in args.folders]
     result = {
-        "fixture": "synthetic balance sheet, 3 facts",
-        "requests_per_path": args.iterations,
-        "cold_upload": _stats(cold),
-        "cached_replay": _stats(warm),
-        "cache_hit_rate": len(warm) / (len(cold) + len(warm)),
+        "platform": f"{system()} {machine()}, Python {python_version()}",
+        "requests_per_path_per_filing": args.iterations,
+        "timed_scope": "sequential TestClient requests after store initialization",
+        "profiles": profiles,
     }
     rendered = json.dumps(result, indent=2) + "\n"
     print(rendered, end="")
