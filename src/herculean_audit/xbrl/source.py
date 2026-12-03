@@ -1,5 +1,6 @@
 """Load and fingerprint the complete set of local inputs that affect an audit."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
@@ -8,7 +9,7 @@ from urllib.parse import unquote, urlsplit
 from .instance import parse_instance
 from .linkbases import LINK_NAMES, parse_linkbases
 from .model import Filing
-from .xml import LINK, XLINK, XbrlError, xml_root
+from .xml import LINK, XBRLI, XLINK, XbrlError, xml_root
 
 MAX_DOCUMENT_BYTES = 50 * 1024 * 1024
 
@@ -20,6 +21,7 @@ class Source:
     instance: bytes
     schemas: dict[str, bytes] = field(default_factory=dict)
     linkbases: dict[str, bytes] = field(default_factory=dict)
+    instance_name: str | None = None
 
     @property
     def instance_hash(self) -> str:
@@ -62,7 +64,7 @@ def _local_reference(href: str) -> str | None:
 
 def related_linkbases(instance_name: str, instance: bytes, names: set[str]) -> dict[str, str]:
     """Resolve archive-local linkbases when the instance and taxonomy stems differ."""
-    prefix = instance_name.removesuffix("_htm.xml")
+    prefix = PurePosixPath(instance_name).stem.removesuffix("_htm")
     conventional = {kind: name for kind in LINK_NAMES if (name := f"{prefix}_{kind}.xml") in names}
     candidates = {name for name in names if name.endswith(tuple(f"_{k}.xml" for k in LINK_NAMES))}
     if candidates.issubset(conventional.values()):
@@ -95,22 +97,41 @@ def related_linkbases(instance_name: str, instance: bytes, names: set[str]) -> d
     return result
 
 
+def select_instance(names: set[str], read: Callable[[str], bytes]) -> tuple[str, bytes]:
+    """Locate one extracted or legacy XML instance without guessing among multiple filings."""
+    extracted = sorted(name for name in names if name.endswith("_htm.xml"))
+    if len(extracted) == 1:
+        return extracted[0], read(extracted[0])
+    if extracted:
+        raise XbrlError("Multiple extracted XBRL instances are unsupported")
+    suffixes = tuple(f"_{kind}.xml" for kind in LINK_NAMES)
+    instances = []
+    for name in sorted(names):
+        if name.endswith((".xml", ".xbrl")) and not name.endswith(suffixes):
+            raw = read(name)
+            try:
+                root = xml_root(raw)
+            except XbrlError:
+                continue
+            if root.tag == f"{XBRLI}xbrl":
+                instances.append((name, raw))
+    if len(instances) != 1:
+        raise XbrlError("Expected one extracted or legacy XBRL instance")
+    return instances[0]
+
+
 def load_source(folder: Path) -> Source:
     """Read exactly one extracted instance and matching linkbases from a filing folder."""
     if not folder.is_dir():
         raise XbrlError(f"Filing directory does not exist: {folder}")
-    instances = sorted(folder.glob("*_htm.xml"))
-    if len(instances) != 1:
-        raise XbrlError("Expected exactly one *_htm.xml extracted instance")
-    instance = instances[0]
-    content = _read_xml(instance)
     names = {path.name for path in folder.iterdir() if path.is_file()}
+    instance_name, content = select_instance(names, lambda name: _read_xml(folder / name))
     schemas = {name: _read_xml(folder / name) for name in sorted(names) if name.endswith(".xsd")}
     linkbases = {
         kind: _read_xml(folder / name)
-        for kind, name in related_linkbases(instance.name, content, names).items()
+        for kind, name in related_linkbases(instance_name, content, names).items()
     }
-    return Source(content, schemas, linkbases)
+    return Source(content, schemas, linkbases, instance_name)
 
 
 def parse_source(source: Source, filing_id: str | None = None) -> Filing:

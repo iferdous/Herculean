@@ -4,7 +4,12 @@ from io import BytesIO
 from pathlib import PurePosixPath
 from zipfile import BadZipFile, ZipFile
 
-from herculean_audit.xbrl.source import MAX_DOCUMENT_BYTES, Source, related_linkbases
+from herculean_audit.xbrl.source import (
+    MAX_DOCUMENT_BYTES,
+    Source,
+    related_linkbases,
+    select_instance,
+)
 from herculean_audit.xbrl.xml import XbrlError
 
 MEDIA_TYPES = {"application/xml", "text/xml", "application/zip", "application/octet-stream"}
@@ -24,11 +29,7 @@ def decode_upload(content: bytes, media_type: str) -> Source:
                 raise XbrlError("Use a flat ZIP bundle containing the XBRL files")
             if len(set(names)) != len(names):
                 raise XbrlError("The XBRL ZIP bundle contains duplicate filenames")
-            instances = [name for name in names if name.endswith("_htm.xml")]
-            if len(instances) != 1:
-                raise XbrlError("The ZIP bundle must contain exactly one *_htm.xml instance")
-            instance = instances[0]
-            payload = archive.read(instance)
+            instance, payload = select_instance(set(names), archive.read)
             return Source(
                 payload,
                 {name: archive.read(name) for name in names if name.endswith(".xsd")},

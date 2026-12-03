@@ -42,3 +42,15 @@ def test_links_follow_the_referenced_schema_when_filing_stems_differ(tmp_path, b
     result = load_source(tmp_path)
     assert result.linkbases == balance_source.linkbases
     assert len(parse_source(result).relationships) == 2
+
+
+def test_legacy_xml_instance_and_linkbases_are_detected(tmp_path, balance_source):
+    from herculean_audit.xbrl.source import load_source
+
+    (tmp_path / "demo.xml").write_bytes(balance_source.instance)
+    (tmp_path / "demo.xsd").write_bytes(balance_source.schemas["demo.xsd"])
+    (tmp_path / "demo_cal.xml").write_bytes(balance_source.linkbases["cal"])
+    (tmp_path / "FilingSummary.xml").write_text("<FilingSummary/>")
+    result = load_source(tmp_path)
+    assert result.instance_name == "demo.xml"
+    assert result.fingerprint == balance_source.fingerprint
