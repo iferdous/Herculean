@@ -1,0 +1,287 @@
+{
+  "sample-mismatch": {
+    "filing_id": "sample-mismatch",
+    "facts_count": 3,
+    "context_count": 1,
+    "unit_count": 1,
+    "checks": [
+      {
+        "role": "http://www.xbrl.org/2003/role/link",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "parent": "{urn:herculean:demo}Assets",
+        "context_id": "current",
+        "unit_id": "USD",
+        "status": "failed",
+        "reason": null,
+        "reported": "1234000",
+        "expected": "1230000",
+        "difference": "4000",
+        "reported_interval": {
+          "low": "1233500",
+          "high": "1234500"
+        },
+        "expected_interval": {
+          "low": "1229000",
+          "high": "1231000"
+        },
+        "parent_fact_id": "f-assets",
+        "parent_line": 13,
+        "children": [
+          {
+            "concept": "{urn:herculean:demo}Liabilities",
+            "value": "800000",
+            "weight": "1",
+            "interval": {
+              "low": "799500",
+              "high": "800500"
+            },
+            "fact_id": "f-liabilities",
+            "line": 14
+          },
+          {
+            "concept": "{urn:herculean:demo}Equity",
+            "value": "430000",
+            "weight": "1",
+            "interval": {
+              "low": "429500",
+              "high": "430500"
+            },
+            "fact_id": "f-equity",
+            "line": 15
+          }
+        ],
+        "tolerance": "1500"
+      }
+    ],
+    "findings": [
+      {
+        "rule_id": "CALC_SUM",
+        "rule_version": "1.0.0",
+        "concept": "{urn:herculean:demo}Assets",
+        "label": "Assets",
+        "context_id": "current",
+        "unit_id": "USD",
+        "fact_id": "f-assets",
+        "line": 13,
+        "reported": "1234000",
+        "expected": "1230000",
+        "difference": "4000",
+        "tolerance": "1500",
+        "message": "The reported total and its weighted components have disjoint rounding ranges.",
+        "severity": "review",
+        "role": "http://www.xbrl.org/2003/role/link"
+      }
+    ],
+    "issues": [],
+    "summary": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "filing_hash": "bd3ed8275ed5e6e015650998d0959662dc38c68710dde9a578e768a0c203c713",
+    "engine_version": "0.1.0",
+    "rule_versions": {
+      "CALC_SUM": "1.0.0",
+      "DQC.US.0004.16": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0004.9280": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0004.9281": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0005.17": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0005.48": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0005.49": "dqc-v31.0.6-2023-preview.1"
+    },
+    "deterministic_cost_usd": "0",
+    "source_kind": "synthetic",
+    "source_url": null,
+    "explanations": [
+      {
+        "finding_index": 0,
+        "mode": "template",
+        "text": "The reported total and its weighted components have disjoint rounding ranges. Reported 1234000, expected 1230000.",
+        "selected_citation": "reported",
+        "citations": [
+          {
+            "key": "reported",
+            "concept": "{urn:herculean:demo}Assets",
+            "line": 13,
+            "fact_id": "f-assets",
+            "value": "1234000",
+            "filing_url": null
+          },
+          {
+            "key": "child-1",
+            "concept": "{urn:herculean:demo}Liabilities",
+            "line": 14,
+            "fact_id": "f-liabilities",
+            "value": "800000",
+            "filing_url": null
+          },
+          {
+            "key": "child-2",
+            "concept": "{urn:herculean:demo}Equity",
+            "line": 15,
+            "fact_id": "f-equity",
+            "value": "430000",
+            "filing_url": null
+          }
+        ]
+      }
+    ],
+    "explanation_status": "template"
+  },
+  "replay-aapl-2023": {
+    "filing_id": "replay-aapl-2023",
+    "facts_count": 3,
+    "context_count": 1,
+    "unit_count": 1,
+    "checks": [
+      {
+        "role": "http://www.xbrl.org/2003/role/link",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "parent": "{urn:herculean:demo}Assets",
+        "context_id": "current",
+        "unit_id": "USD",
+        "status": "passed",
+        "reason": null,
+        "reported": "352583000000",
+        "expected": "352583000000",
+        "difference": "0",
+        "reported_interval": {
+          "low": "352582500000",
+          "high": "352583500000"
+        },
+        "expected_interval": {
+          "low": "352582000000",
+          "high": "352584000000"
+        },
+        "parent_fact_id": "f-assets",
+        "parent_line": 13,
+        "children": [
+          {
+            "concept": "{urn:herculean:demo}Liabilities",
+            "value": "290437000000",
+            "weight": "1",
+            "interval": {
+              "low": "290436500000",
+              "high": "290437500000"
+            },
+            "fact_id": "f-liabilities",
+            "line": 14
+          },
+          {
+            "concept": "{urn:herculean:demo}Equity",
+            "value": "62146000000",
+            "weight": "1",
+            "interval": {
+              "low": "62145500000",
+              "high": "62146500000"
+            },
+            "fact_id": "f-equity",
+            "line": 15
+          }
+        ],
+        "tolerance": "1500000"
+      }
+    ],
+    "findings": [],
+    "issues": [],
+    "summary": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "filing_hash": "69ccb4ce816b50c5b64dc57e1d89a5d37a207bfab55811782d8834d7283d23e4",
+    "engine_version": "0.1.0",
+    "rule_versions": {
+      "CALC_SUM": "1.0.0",
+      "DQC.US.0004.16": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0004.9280": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0004.9281": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0005.17": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0005.48": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0005.49": "dqc-v31.0.6-2023-preview.1"
+    },
+    "deterministic_cost_usd": "0",
+    "source_kind": "public-replay",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+    "explanations": [],
+    "explanation_status": "template"
+  },
+  "replay-msft-2023": {
+    "filing_id": "replay-msft-2023",
+    "facts_count": 3,
+    "context_count": 1,
+    "unit_count": 1,
+    "checks": [
+      {
+        "role": "http://www.xbrl.org/2003/role/link",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "parent": "{urn:herculean:demo}Assets",
+        "context_id": "current",
+        "unit_id": "USD",
+        "status": "passed",
+        "reason": null,
+        "reported": "411976000000",
+        "expected": "411976000000",
+        "difference": "0",
+        "reported_interval": {
+          "low": "411975500000",
+          "high": "411976500000"
+        },
+        "expected_interval": {
+          "low": "411975000000",
+          "high": "411977000000"
+        },
+        "parent_fact_id": "f-assets",
+        "parent_line": 13,
+        "children": [
+          {
+            "concept": "{urn:herculean:demo}Liabilities",
+            "value": "205753000000",
+            "weight": "1",
+            "interval": {
+              "low": "205752500000",
+              "high": "205753500000"
+            },
+            "fact_id": "f-liabilities",
+            "line": 14
+          },
+          {
+            "concept": "{urn:herculean:demo}Equity",
+            "value": "206223000000",
+            "weight": "1",
+            "interval": {
+              "low": "206222500000",
+              "high": "206223500000"
+            },
+            "fact_id": "f-equity",
+            "line": 15
+          }
+        ],
+        "tolerance": "1500000"
+      }
+    ],
+    "findings": [],
+    "issues": [],
+    "summary": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "filing_hash": "7a13f5ee294a7d873606fbc7b6ca483d37d9b7f5511ef244dad8f9cbed4c2bf2",
+    "engine_version": "0.1.0",
+    "rule_versions": {
+      "CALC_SUM": "1.0.0",
+      "DQC.US.0004.16": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0004.9280": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0004.9281": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0005.17": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0005.48": "dqc-v31.0.6-2023-preview.1",
+      "DQC.US.0005.49": "dqc-v31.0.6-2023-preview.1"
+    },
+    "deterministic_cost_usd": "0",
+    "source_kind": "public-replay",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+    "explanations": [],
+    "explanation_status": "template"
+  }
+}
