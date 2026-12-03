@@ -1,0 +1,233 @@
+{
+  "filing_id": "10k-aoix-20231031",
+  "facts_count": 178,
+  "context_count": 35,
+  "unit_count": 4,
+  "checks": [
+    {
+      "role": "http://aoix.com/role/StatementsOfCashFlows",
+      "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+      "parent": "{http://fasb.org/us-gaap/2023}NetCashProvidedByUsedInOperatingActivities",
+      "context_id": "From2022-11-01to2023-10-31",
+      "unit_id": "USD",
+      "status": "failed",
+      "reason": null,
+      "reported": "-17507",
+      "expected": "17819",
+      "difference": "-35326",
+      "reported_interval": {
+        "low": "-17507.5",
+        "high": "-17506.5"
+      },
+      "expected_interval": {
+        "low": "17818.0",
+        "high": "17820.0"
+      },
+      "parent_fact_id": "fid_363",
+      "parent_line": 851,
+      "children": [
+        {
+          "concept": "{http://fasb.org/us-gaap/2023}NetIncomeLoss",
+          "value": "-17663",
+          "weight": "-1",
+          "interval": {
+            "low": "-17663.5",
+            "high": "-17662.5"
+          },
+          "fact_id": "fid_308",
+          "line": 636
+        },
+        {
+          "concept": "{http://fasb.org/us-gaap/2023}IncreaseDecreaseInAccountsPayable",
+          "value": "156",
+          "weight": "1",
+          "interval": {
+            "low": "155.5",
+            "high": "156.5"
+          },
+          "fact_id": "fid_359",
+          "line": 841
+        }
+      ],
+      "tolerance": "1.5"
+    },
+    {
+      "role": "http://aoix.com/role/StatementsOfCashFlows",
+      "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+      "parent": "{http://fasb.org/us-gaap/2023}NetCashProvidedByUsedInOperatingActivities",
+      "context_id": "From2021-11-01to2022-10-31",
+      "unit_id": "USD",
+      "status": "failed",
+      "reason": null,
+      "reported": "-32822",
+      "expected": "40118",
+      "difference": "-72940",
+      "reported_interval": {
+        "low": "-32822.5",
+        "high": "-32821.5"
+      },
+      "expected_interval": {
+        "low": "40117.0",
+        "high": "40119.0"
+      },
+      "parent_fact_id": "fid_364",
+      "parent_line": 856,
+      "children": [
+        {
+          "concept": "{http://fasb.org/us-gaap/2023}NetIncomeLoss",
+          "value": "-36470",
+          "weight": "-1",
+          "interval": {
+            "low": "-36470.5",
+            "high": "-36469.5"
+          },
+          "fact_id": "fid_309",
+          "line": 641
+        },
+        {
+          "concept": "{http://fasb.org/us-gaap/2023}IncreaseDecreaseInAccountsPayable",
+          "value": "3648",
+          "weight": "1",
+          "interval": {
+            "low": "3647.5",
+            "high": "3648.5"
+          },
+          "fact_id": "fid_360",
+          "line": 846
+        }
+      ],
+      "tolerance": "1.5"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "CALC_SUM",
+      "rule_version": "1.0.0",
+      "concept": "{http://fasb.org/us-gaap/2023}NetCashProvidedByUsedInOperatingActivities",
+      "label": "[Net Cash Provided by (Used in) Operating Activities]",
+      "context_id": "From2022-11-01to2023-10-31",
+      "unit_id": "USD",
+      "fact_id": "fid_363",
+      "line": 851,
+      "reported": "-17507",
+      "expected": "17819",
+      "difference": "-35326",
+      "tolerance": "1.5",
+      "message": "The reported total and its weighted components have disjoint rounding ranges.",
+      "severity": "review",
+      "role": "http://aoix.com/role/StatementsOfCashFlows"
+    },
+    {
+      "rule_id": "CALC_SUM",
+      "rule_version": "1.0.0",
+      "concept": "{http://fasb.org/us-gaap/2023}NetCashProvidedByUsedInOperatingActivities",
+      "label": "[Net Cash Provided by (Used in) Operating Activities]",
+      "context_id": "From2021-11-01to2022-10-31",
+      "unit_id": "USD",
+      "fact_id": "fid_364",
+      "line": 856,
+      "reported": "-32822",
+      "expected": "40118",
+      "difference": "-72940",
+      "tolerance": "1.5",
+      "message": "The reported total and its weighted components have disjoint rounding ranges.",
+      "severity": "review",
+      "role": "http://aoix.com/role/StatementsOfCashFlows"
+    }
+  ],
+  "issues": [
+    "def line 81: Unresolved concept locator https://xbrl.fasb.org/srt/2023/elts/srt-2023.xsd#srt_TitleOfIndividualAxis",
+    "def line 83: Unresolved concept locator https://xbrl.fasb.org/srt/2023/elts/srt-2023.xsd#srt_TitleOfIndividualWithRelationshipToEntityDomain",
+    "def line 85: Unresolved concept locator https://xbrl.fasb.org/srt/2023/elts/srt-2023.xsd#srt_TitleOfIndividualWithRelationshipToEntityDomain",
+    "def line 82: unresolved arc endpoint",
+    "def line 84: unresolved arc endpoint",
+    "def line 86: unresolved arc endpoint",
+    "def line 88: unresolved arc endpoint",
+    "lab line 437: Unresolved concept locator https://xbrl.fasb.org/srt/2023/elts/srt-2023.xsd#srt_TitleOfIndividualAxis",
+    "pre line 315: Unresolved concept locator https://xbrl.fasb.org/srt/2023/elts/srt-2023.xsd#srt_TitleOfIndividualAxis",
+    "pre line 317: Unresolved concept locator https://xbrl.fasb.org/srt/2023/elts/srt-2023.xsd#srt_TitleOfIndividualWithRelationshipToEntityDomain",
+    "pre line 316: unresolved arc endpoint",
+    "pre line 318: unresolved arc endpoint",
+    "pre line 320: unresolved arc endpoint"
+  ],
+  "summary": {
+    "passed": 20,
+    "failed": 2,
+    "skipped": 24
+  },
+  "reporting_periods": {
+    "From2022-11-01to2023-10-31": "2022-11-01 to 2023-10-31",
+    "From2021-11-01to2022-10-31": "2021-11-01 to 2022-10-31"
+  },
+  "filing_hash": "2e81349df9cf63f8b411753b3da6916d98e58bf827ef7ab07878c07a723edd95",
+  "source_kind": "benchmark-evidence",
+  "source_url": "https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/0001477932-24-000456-index.htm",
+  "engine_version": "0.1.0",
+  "explanations": [
+    {
+      "finding_index": 0,
+      "mode": "template",
+      "text": "The reported total and its weighted components have disjoint rounding ranges. Reported -17507, expected 17819.",
+      "selected_citation": "reported",
+      "citations": [
+        {
+          "key": "reported",
+          "concept": "{http://fasb.org/us-gaap/2023}NetCashProvidedByUsedInOperatingActivities",
+          "line": 851,
+          "fact_id": "fid_363",
+          "value": "-17507",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/0001477932-24-000456-index.htm"
+        },
+        {
+          "key": "child-1",
+          "concept": "{http://fasb.org/us-gaap/2023}NetIncomeLoss",
+          "line": 636,
+          "fact_id": "fid_308",
+          "value": "-17663",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/0001477932-24-000456-index.htm"
+        },
+        {
+          "key": "child-2",
+          "concept": "{http://fasb.org/us-gaap/2023}IncreaseDecreaseInAccountsPayable",
+          "line": 841,
+          "fact_id": "fid_359",
+          "value": "156",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/0001477932-24-000456-index.htm"
+        }
+      ]
+    },
+    {
+      "finding_index": 1,
+      "mode": "template",
+      "text": "The reported total and its weighted components have disjoint rounding ranges. Reported -32822, expected 40118.",
+      "selected_citation": "reported",
+      "citations": [
+        {
+          "key": "reported",
+          "concept": "{http://fasb.org/us-gaap/2023}NetCashProvidedByUsedInOperatingActivities",
+          "line": 856,
+          "fact_id": "fid_364",
+          "value": "-32822",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/0001477932-24-000456-index.htm"
+        },
+        {
+          "key": "child-1",
+          "concept": "{http://fasb.org/us-gaap/2023}NetIncomeLoss",
+          "line": 641,
+          "fact_id": "fid_309",
+          "value": "-36470",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/0001477932-24-000456-index.htm"
+        },
+        {
+          "key": "child-2",
+          "concept": "{http://fasb.org/us-gaap/2023}IncreaseDecreaseInAccountsPayable",
+          "line": 846,
+          "fact_id": "fid_360",
+          "value": "3648",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/0001477932-24-000456-index.htm"
+        }
+      ]
+    }
+  ],
+  "explanation_status": "template"
+}
