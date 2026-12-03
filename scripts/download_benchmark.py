@@ -8,6 +8,9 @@ from pathlib import Path
 from huggingface_hub import get_token, snapshot_download
 from huggingface_hub.errors import GatedRepoError, HfHubHTTPError
 
+from herculean_audit.xbrl.source import select_instance
+from herculean_audit.xbrl.xml import XbrlError
+
 REPOSITORY = "TheFinAI/Herculean"
 REVISION = "16b87963c31c4ba02b60efd27efdcc824b8cee01"
 ACCESS_PAGE = f"https://huggingface.co/datasets/{REPOSITORY}"
@@ -22,15 +25,24 @@ def corpus_manifest(folder: Path, revision: str) -> dict:
     if not labels.is_file() or not taxonomy.is_dir():
         raise ValueError("Authorized audit CSV or taxonomy files are missing from the snapshot.")
     filing_dirs = sorted(path for path in xbrl.iterdir() if path.is_dir())
-    instances = {path.name: len(list(path.glob("*_htm.xml"))) for path in filing_dirs}
-    if not instances:
+    if not filing_dirs:
         raise ValueError("No filing folders were found.")
+    recognized = []
+    unavailable = []
+    for directory in filing_dirs:
+        names = {item.name for item in directory.iterdir() if item.is_file()}
+        try:
+            name, _ = select_instance(names, lambda filename: (directory / filename).read_bytes())
+            recognized.append(name)
+        except (OSError, XbrlError):
+            unavailable.append(directory.name)
     return {
         "repository": REPOSITORY,
         "revision": revision,
         "filing_folders": len(filing_dirs),
-        "filings_with_one_instance": sum(count == 1 for count in instances.values()),
-        "missing_or_ambiguous_instances": [name for name, count in instances.items() if count != 1],
+        "filings_with_one_instance": len(recognized),
+        "legacy_xml_instances": sum(not name.endswith("_htm.xml") for name in recognized),
+        "missing_or_ambiguous_instances": unavailable,
         "taxonomy_directories": [p.name for p in sorted(taxonomy.iterdir()) if p.is_dir()],
         "label_file_sha256": sha256(labels.read_bytes()).hexdigest(),
     }

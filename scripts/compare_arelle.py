@@ -42,11 +42,12 @@ def main() -> None:
     args = parser.parse_args()
     total_match = total_reference = total_extra = 0
     for folder in args.folders:
-        filing = parse_source(load_source(folder), folder.name)
+        source = load_source(folder)
+        filing = parse_source(source, folder.name)
         actual = Counter(
             (f.concept, f.context_id, f.unit_id, f.raw_value, f.nil) for f in filing.facts
         )
-        expected = expected_facts(next(folder.glob("*_htm.xml")))
+        expected = expected_facts(folder / source.instance_name)
         matches = (actual & expected).total()
         extra = (actual - expected).total()
         missing = (expected - actual).total()
