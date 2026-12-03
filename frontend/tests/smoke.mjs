@@ -25,6 +25,14 @@ try {
     await desktop.screenshot({ path: join(screenshots, "audit-desktop.png"), fullPage: true });
   }
 
+  await desktop.getByRole("radio", { name: /NFiniTi/ }).check();
+  await desktop.getByText("-35,326", { exact: true }).waitFor();
+  const cashFlow = desktop.locator("details").filter({ hasText: "2022-11-01 to 2023-10-31" });
+  await cashFlow.locator("summary").click();
+  await cashFlow.getByRole("cell", { name: "-17,663" }).waitFor();
+  if (screenshots) {
+    await desktop.screenshot({ path: join(screenshots, "benchmark-audit.png"), fullPage: true });
+  }
   await desktop.getByRole("radio", { name: /Apple/ }).check();
   await desktop.getByText("Within tolerance").waitFor();
   assert.match(await desktop.getByRole("link", { name: "View SEC filing" }).getAttribute("href"),
@@ -42,7 +50,8 @@ try {
     await desktop.screenshot({ path: join(screenshots, "use-cases-desktop.png"), fullPage: true });
   }
   await desktop.getByRole("button", { name: "Evaluation", exact: true }).click();
-  await desktop.getByRole("heading", { name: "Benchmark run pending" }).waitFor();
+  await desktop.getByRole("heading", { name: "Why the calculation labels were missed" }).waitFor();
+  await desktop.getByRole("cell", { name: "81", exact: true }).waitFor();
   await desktop.getByRole("button", { name: "Audit", exact: true }).click();
   await desktop.locator("#file").setInputFiles({
     name: "invalid.xml", mimeType: "application/xml", buffer: Buffer.from("<invalid"),
