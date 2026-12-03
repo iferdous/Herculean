@@ -4,20 +4,30 @@ import { join } from "node:path";
 import { chromium } from "playwright";
 
 const baseUrl = process.env.HERCULEAN_DEMO_URL ?? "http://127.0.0.1:5173/";
+const staticDemo = process.env.HERCULEAN_DEMO_MODE === "static";
 const screenshots = process.env.HERCULEAN_SCREENSHOTS;
 const browser = await chromium.launch({ channel: process.env.HERCULEAN_BROWSER ?? "chrome" });
 try {
   const desktop = await browser.newPage({ viewport: { width: 1420, height: 960 } });
+  const apiRequests = [];
+  desktop.on("request", (request) => {
+    if (new URL(request.url()).pathname.startsWith("/api/")) apiRequests.push(request.url());
+  });
   await desktop.goto(baseUrl);
   await desktop.getByRole("heading", { name: "Audit evidence" }).waitFor();
-  await desktop.getByRole("button", { name: "Run audit" }).waitFor();
-  const response = desktop.waitForResponse((item) =>
-    item.url().endsWith("/api/audit") && item.request().method() === "POST");
-  await desktop.getByRole("button", { name: "Run audit" }).click();
-  assert.equal((await response).status(), 200);
+  if (staticDemo) {
+    await desktop.getByRole("button", { name: "View saved audit" }).waitFor();
+    assert.equal(await desktop.locator("#file").count(), 0);
+  } else {
+    await desktop.getByRole("button", { name: "Run audit" }).waitFor();
+    const response = desktop.waitForResponse((item) =>
+      item.url().endsWith("/api/audit") && item.request().method() === "POST");
+    await desktop.getByRole("button", { name: "Run audit" }).click();
+    assert.equal((await response).status(), 200);
+    await desktop.getByRole("button", { name: "Show XML excerpt" }).click();
+    await desktop.locator(".target-line").getByText(/1234000/).waitFor();
+  }
   await desktop.getByText("1,234,000", { exact: true }).waitFor();
-  await desktop.getByRole("button", { name: "Show XML excerpt" }).click();
-  await desktop.locator(".target-line").getByText(/1234000/).waitFor();
   await desktop.getByText("Mismatch", { exact: true }).click();
   await desktop.getByRole("cell", { name: "800,000" }).waitFor();
   if (screenshots) {
@@ -52,11 +62,15 @@ try {
   await desktop.getByRole("button", { name: "Evaluation", exact: true }).click();
   await desktop.getByRole("heading", { name: "Why the calculation labels were missed" }).waitFor();
   await desktop.getByRole("cell", { name: "81", exact: true }).waitFor();
-  await desktop.getByRole("button", { name: "Audit", exact: true }).click();
-  await desktop.locator("#file").setInputFiles({
-    name: "invalid.xml", mimeType: "application/xml", buffer: Buffer.from("<invalid"),
-  });
-  await desktop.getByRole("alert").getByText(/Invalid XML/).waitFor();
+  if (staticDemo) {
+    assert.deepEqual(apiRequests, []);
+  } else {
+    await desktop.getByRole("button", { name: "Audit", exact: true }).click();
+    await desktop.locator("#file").setInputFiles({
+      name: "invalid.xml", mimeType: "application/xml", buffer: Buffer.from("<invalid"),
+    });
+    await desktop.getByRole("alert").getByText(/Invalid XML/).waitFor();
+  }
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
   await mobile.goto(baseUrl);

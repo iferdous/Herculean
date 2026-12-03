@@ -8,6 +8,7 @@ import type { Evaluation, Filing, Report } from "./model";
 import { UseCases } from "./UseCases";
 
 const snapshots = { ...savedReports, [benchmarkCase.filing_id]: benchmarkCase } as Record<string, Report>;
+const staticDemo = import.meta.env.MODE === "static";
 const samples = [
   { id: "sample-mismatch", title: "Synthetic mismatch", detail: "Controlled failure · USD" },
   { id: benchmarkCase.filing_id, title: "NFiniTi · FY 2023", detail: "SEC cash-flow finding · Saved evidence" },
@@ -39,6 +40,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (staticDemo) return;
     getFilings().then(({ items }) => { setFilings(items); setConnected(true); }).catch(() => {});
     getEvaluation().then(setEvaluation).catch(() => {});
     getHealth().then((status) => setPaid(status.paid_explainer_enabled)).catch(() => {});
@@ -132,7 +134,7 @@ export function App() {
                 <button className="primary" type="button" disabled={busy} onClick={() => void run()}>
                   {busy ? "Auditing…" : canRunSelected ? "Run audit" : "View saved audit"}
                 </button>
-                <div className="upload">
+                {!staticDemo && <div className="upload">
                   <label htmlFor="file">Audit your own filing</label>
                   <input id="file" type="file" accept=".xml,.zip" disabled={busy || !connected}
                     onChange={(event) => {
@@ -142,7 +144,7 @@ export function App() {
                     }} />
                   <small>{connected ? "Extracted XML or flat ZIP. Uploads stay in the local store."
                     : "Start the local API to run uploads."}</small>
-                </div>
+                </div>}
                 <div aria-live="polite">{busy && <p className="provenance">Reading facts and running checks.</p>}</div>
                 {error && <p role="alert" className="error">{error}</p>}
               </section>
