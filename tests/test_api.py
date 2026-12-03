@@ -6,10 +6,10 @@ from fastapi.testclient import TestClient
 from herculean_audit.api.app import create_app
 
 
-def bundle_bytes(source):
+def bundle_bytes(source, instance_name="demo_htm.xml"):
     data = BytesIO()
     with ZipFile(data, "w") as archive:
-        archive.writestr("demo_htm.xml", source.instance)
+        archive.writestr(instance_name, source.instance)
         for name, content in source.schemas.items():
             archive.writestr(name, content)
         for kind, content in source.linkbases.items():
@@ -116,3 +116,14 @@ def test_oversized_upload_is_rejected_before_parsing(tmp_path, monkeypatch):
         assert response.status_code == 413
         assert response.json()["error"]["code"] == "PAYLOAD_TOO_LARGE"
         assert client.get("/health").json()["store"]["filings"] == 0
+
+
+def test_amendment_upload_resolves_schema_named_linkbases(tmp_path, balance_source):
+    with TestClient(create_app(tmp_path / "audit.duckdb")) as client:
+        response = client.post(
+            "/audit",
+            content=bundle_bytes(balance_source, "quarterly-amendment_htm.xml"),
+            headers={"Content-Type": "application/zip"},
+        )
+        assert response.status_code == 200
+        assert response.json()["summary"]["failed"] == 1

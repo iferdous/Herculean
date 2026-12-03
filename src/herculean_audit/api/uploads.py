@@ -4,8 +4,7 @@ from io import BytesIO
 from pathlib import PurePosixPath
 from zipfile import BadZipFile, ZipFile
 
-from herculean_audit.xbrl.linkbases import LINK_NAMES
-from herculean_audit.xbrl.source import MAX_DOCUMENT_BYTES, Source
+from herculean_audit.xbrl.source import MAX_DOCUMENT_BYTES, Source, related_linkbases
 from herculean_audit.xbrl.xml import XbrlError
 
 MEDIA_TYPES = {"application/xml", "text/xml", "application/zip", "application/octet-stream"}
@@ -29,14 +28,13 @@ def decode_upload(content: bytes, media_type: str) -> Source:
             if len(instances) != 1:
                 raise XbrlError("The ZIP bundle must contain exactly one *_htm.xml instance")
             instance = instances[0]
-            prefix = instance.removesuffix("_htm.xml")
+            payload = archive.read(instance)
             return Source(
-                archive.read(instance),
+                payload,
                 {name: archive.read(name) for name in names if name.endswith(".xsd")},
                 {
                     kind: archive.read(name)
-                    for kind in LINK_NAMES
-                    if (name := f"{prefix}_{kind}.xml") in names
+                    for kind, name in related_linkbases(instance, payload, set(names)).items()
                 },
             )
     except (BadZipFile, RuntimeError, NotImplementedError) as exc:
