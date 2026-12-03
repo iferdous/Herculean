@@ -1,0 +1,1 @@
+"""Herculean Audit xbrl package."""
