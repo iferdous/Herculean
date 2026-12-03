@@ -13,7 +13,9 @@ from uuid import uuid4
 import duckdb
 
 from herculean_audit import __version__
-from herculean_audit.rules.engine import RULE_VERSIONS, audit
+from herculean_audit.rules.engine import audit, rule_versions
+from herculean_audit.rules.sign import configured_sign_catalog
+from herculean_audit.xbrl.excerpts import excerpt
 from herculean_audit.xbrl.source import Source, parse_source
 
 from .model import FilingConflict, FilingMetadata, MissingFiling
@@ -25,6 +27,8 @@ class AuditStore:
     def __init__(self, path: str | Path):
         if isinstance(path, Path):
             path.parent.mkdir(parents=True, exist_ok=True)
+        self.sign_catalog = configured_sign_catalog()
+        self.rule_versions = rule_versions(self.sign_catalog)
         self._db = duckdb.connect(str(path))
         self._lock = RLock()
         self._db.execute(
@@ -111,12 +115,13 @@ class AuditStore:
 
     def _already_registered(self, metadata: FilingMetadata, fingerprint: str) -> bool:
         row = self._db.execute(
-            "SELECT filing_id, fingerprint FROM filings WHERE filing_id = ? OR accession = ?",
+            "SELECT filing_id, accession, fingerprint FROM filings "
+            "WHERE filing_id = ? OR accession = ?",
             [metadata.filing_id, metadata.accession],
-        ).fetchone()
-        if row is None:
+        ).fetchall()
+        if not row:
             return False
-        if row != (metadata.filing_id, fingerprint):
+        if row != [(metadata.filing_id, metadata.accession, fingerprint)]:
             raise FilingConflict(f"Identity {metadata.filing_id!r} is already in use")
         return True
 
@@ -132,6 +137,7 @@ class AuditStore:
             """
             SELECT f.*, (
                 SELECT findings_count FROM audit_runs r WHERE r.filing_id = f.filing_id
+                AND r.status = 'completed'
                 ORDER BY r.finished_at DESC, r.run_id DESC LIMIT 1
             ) AS findings_count
             FROM filings f ORDER BY filing_id LIMIT ? OFFSET ?
@@ -152,6 +158,16 @@ class AuditStore:
             raise FilingConflict("Several filing IDs refer to this bundle; use the filing ID")
         return rows[0]
 
+    def source_excerpt(self, identity: str, line: int) -> list[dict]:
+        """Return a bounded excerpt from the original extracted instance."""
+        filing = self.filing(identity)
+        with self._lock:
+            (content,) = self._db.execute(
+                "SELECT content FROM source_documents WHERE fingerprint = ? AND kind = 'instance'",
+                [filing["fingerprint"]],
+            ).fetchone()
+        return excerpt(content, line)
+
     def _source(self, fingerprint: str) -> Source:
         rows = self._select_records(
             "SELECT kind, name, content FROM source_documents WHERE fingerprint = ?",
@@ -167,9 +183,10 @@ class AuditStore:
     def run(self, identity: str) -> dict:
         """Replay or reuse a versioned result and append an audit event."""
         start, tick = datetime.now(UTC), perf_counter()
+        run_id = uuid4().hex
         filing = self.filing(identity)
         filing_id, fingerprint = filing["filing_id"], filing["fingerprint"]
-        rule_key = json.dumps(RULE_VERSIONS, sort_keys=True, separators=(",", ":"))
+        rule_key = json.dumps(self.rule_versions, sort_keys=True, separators=(",", ":"))
         key = [filing_id, fingerprint, __version__, rule_key]
         query = """
             SELECT report FROM audit_results
@@ -179,9 +196,21 @@ class AuditStore:
             row = self._db.execute(query, key).fetchone()
         fresh = None
         if row is None:
-            fresh = audit(parse_source(self._source(fingerprint), filing_id)).to_dict()
-
-        run_id = uuid4().hex
+            try:
+                parsed = parse_source(self._source(fingerprint), filing_id)
+                fresh = audit(parsed, self.sign_catalog).to_dict()
+            except Exception:
+                with self._transaction() as db:
+                    db.execute(
+                        """
+                        INSERT INTO audit_runs (
+                            run_id, filing_id, fingerprint, engine_version, rule_key, started_at,
+                            cached, findings_count, elapsed_ms, status, error_code
+                        ) VALUES (?, ?, ?, ?, ?, ?, false, 0, ?, 'failed', 'AUDIT_FAILED')
+                        """,
+                        [run_id, *key, start, (perf_counter() - tick) * 1000],
+                    )
+                raise
         with self._transaction() as db:
             row = db.execute(query, key).fetchone()
             cached = row is not None
@@ -208,7 +237,7 @@ class AuditStore:
             "filing_hash": fingerprint,
             "cached": cached,
             "engine_version": __version__,
-            "rule_versions": RULE_VERSIONS,
+            "rule_versions": self.rule_versions,
             "latency_ms": elapsed,
             "deterministic_cost_usd": "0",
             "source_kind": filing["kind"],

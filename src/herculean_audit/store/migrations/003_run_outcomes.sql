@@ -1,0 +1,2 @@
+ALTER TABLE audit_runs ADD COLUMN IF NOT EXISTS status VARCHAR DEFAULT 'completed';
+ALTER TABLE audit_runs ADD COLUMN IF NOT EXISTS error_code VARCHAR;

@@ -58,3 +58,35 @@ def test_different_linkbase_produces_different_audit_result(tmp_path, balance_so
     assert not store.run("without")["findings"]
     assert store.run("without")["issues"] == ["No calculation linkbase supplied"]
     store.close()
+
+
+def test_same_filing_id_cannot_hide_an_accession_change(tmp_path, balance_source):
+    store = AuditStore(tmp_path / "audit.duckdb")
+    filed = FilingMetadata("known", accession="0000000001-23-000001")
+    store.register(balance_source, filed)
+    with pytest.raises(FilingConflict):
+        store.register(balance_source, replace(filed, accession="0000000001-23-000002"))
+    assert store.filing("known")["accession"] == filed.accession
+    store.close()
+
+
+def test_failed_computation_records_attempt_without_caching(tmp_path, balance_source, monkeypatch):
+    from herculean_audit.store import database
+
+    store = AuditStore(tmp_path / "audit.duckdb")
+    store.register(balance_source, FilingMetadata("example"))
+    original = database.audit
+
+    def fail(*_):
+        raise RuntimeError("Simulated computation failure")
+
+    monkeypatch.setattr(database, "audit", fail)
+    with pytest.raises(RuntimeError):
+        store.run("example")
+    assert store.counts()["audit_runs"] == 1
+    assert store.counts()["audit_results"] == 0
+    assert store.filings(1, 0)[0]["findings_count"] is None
+    monkeypatch.setattr(database, "audit", original)
+    assert not store.run("example")["cached"]
+    assert store.counts()["audit_runs"] == 2
+    store.close()
