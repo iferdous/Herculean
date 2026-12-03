@@ -1,0 +1,68 @@
+"""Run approved deterministic checks and assemble a reusable evidence report."""
+
+from collections import Counter
+from dataclasses import asdict, dataclass
+from decimal import Decimal
+
+from herculean_audit.calcgraph.walk import CalcCheck, run_calculations
+from herculean_audit.xbrl.model import Filing
+
+from . import balance, calculations, dates
+from .model import Finding
+
+RULE_VERSIONS = {
+    "CALC_SUM": calculations.VERSION,
+    **{rule: balance.VERSION for rule, _, _ in balance.IDENTITIES},
+    **{f"DQC.US.0005.{suffix}": dates.VERSION for suffix in ("17", "48", "49")},
+}
+
+
+@dataclass(frozen=True)
+class AuditReport:
+    """A filing's immutable calculation results and deterministic findings."""
+
+    filing_id: str
+    facts_count: int
+    context_count: int
+    unit_count: int
+    checks: tuple[CalcCheck, ...]
+    findings: tuple[Finding, ...]
+    issues: tuple[str, ...]
+
+    def to_dict(self) -> dict:
+        """Return the versioned response payload, preserving monetary precision."""
+        statuses = Counter(check.status for check in self.checks)
+        result = asdict(self)
+        result["summary"] = {status: statuses[status] for status in ("passed", "failed", "skipped")}
+        for item, check in zip(result["checks"], self.checks, strict=True):
+            item["tolerance"] = check.tolerance
+        return _json_values(result)
+
+
+def _json_values(value):
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, dict):
+        return {k: _json_values(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_values(item) for item in value]
+    return value
+
+
+def audit(filing: Filing) -> AuditReport:
+    """Run the calculation replay and the supported US-GAAP checks."""
+    checks = run_calculations(filing)
+    findings = [
+        *calculations.calculation_findings(filing, checks),
+        *balance.balance_findings(filing),
+        *dates.date_findings(filing),
+    ]
+    return AuditReport(
+        filing.id,
+        len(filing.facts),
+        len(filing.contexts),
+        len(filing.units),
+        checks,
+        tuple(findings),
+        filing.issues,
+    )
