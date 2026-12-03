@@ -1,15 +1,17 @@
 # Validation and open gates
 
+The second preview includes the authorized full-folder run. See [the pinned corpus replay](benchmark-replay.md) for its data manifest, label matching method, exact case, and remaining coverage gaps. The table below distinguishes the independent preview checks from open validation.
+
 | Stage | Verified here | Open dependency |
 | --- | --- | --- |
-| 0 · Setup | Local Python environment, fixture inventory, budget reservations and public Git history | Authorized corpus download and GitHub Actions workflow-write permission |
-| 1 · Parser | Exact values, contextual joins, linkbase relationships and 3/3 Arelle records on one synthetic fixture | Full corpus parity, timings and coverage |
-| 2 · Rules | Calculation replay, selected DQC 0004/0005 checks, optional scoped 0015 catalog, and exact-match scorer | Inspect actual labels, reconcile keys, and measure agreement |
-| 3 · Storage | Repeated and failed runs, cache persistence, idempotent loading and amendments | Terminal SEC archive access and a successful live full-bundle ingest |
+| 0 · Setup | Local Python environment, fixture inventory, budget reservations and public Git history | GitHub Actions workflow-write permission |
+| 1 · Parser | 157/157 folders parsed, 210,075 facts and local timing | Full independent oracle parity |
+| 2 · Rules | 81/110 calculation labels recovered with the same sum; 13/13 scoped sign labels recovered | Dimensional aggregation, wider sign coverage and negative controls |
+| 3 · Storage | Repeatable local store and complete 157-folder review queue | Terminal SEC archive access for fresh remote imports |
 | 4 · API | Structured errors, upload bounds, persistent cache and local timing harness | Representative filing latency and load |
 | 5 · Explanations | XML pointer checks, mocked selection, budget refusal and template fallback | Live paid provider run and a labelled explanation set |
-| 6 · Demo | Desktop and mobile browser checks, synthetic mismatch, Apple and Microsoft replays | Original filing cases and a populated corpus scoreboard |
-| 7 · Preview | Documented demo and verification commands | Benchmark-backed release evidence and multi-platform CI |
+| 6 · Demo | Desktop and mobile browser checks, original NFiniTi filing and published corpus scoreboard | Hosted demo |
+| 7 · Preview | Documented operator workflow, verified preview and benchmark evidence | Multi-platform CI |
 
 ## Local measurements
 
