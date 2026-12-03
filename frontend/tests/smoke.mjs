@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import { chromium } from "playwright";
+
+const baseUrl = process.env.HERCULEAN_DEMO_URL ?? "http://127.0.0.1:5173/";
+const screenshots = process.env.HERCULEAN_SCREENSHOTS;
+const browser = await chromium.launch({ channel: process.env.HERCULEAN_BROWSER ?? "chrome" });
+try {
+  const desktop = await browser.newPage({ viewport: { width: 1420, height: 960 } });
+  await desktop.goto(baseUrl);
+  await desktop.getByRole("heading", { name: "Audit evidence" }).waitFor();
+  await desktop.getByRole("button", { name: "Run audit" }).waitFor();
+  const response = desktop.waitForResponse((item) =>
+    item.url().endsWith("/api/audit") && item.request().method() === "POST");
+  await desktop.getByRole("button", { name: "Run audit" }).click();
+  assert.equal((await response).status(), 200);
+  await desktop.getByText("1,234,000", { exact: true }).waitFor();
+  await desktop.getByText("Mismatch", { exact: true }).click();
+  await desktop.getByRole("cell", { name: "800,000" }).waitFor();
+  if (screenshots) {
+    await mkdir(screenshots, { recursive: true });
+    await desktop.screenshot({ path: join(screenshots, "audit-desktop.png"), fullPage: true });
+  }
+
+  await desktop.getByRole("radio", { name: /Apple/ }).check();
+  await desktop.getByText("Within tolerance").waitFor();
+  assert.match(await desktop.getByRole("link", { name: "View SEC filing" }).getAttribute("href"),
+    /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/320193\//);
+  await desktop.getByRole("button", { name: "Evaluation", exact: true }).click();
+  await desktop.getByRole("heading", { name: "Benchmark run pending" }).waitFor();
+  await desktop.getByRole("button", { name: "Audit", exact: true }).click();
+  await desktop.locator("#file").setInputFiles({
+    name: "invalid.xml", mimeType: "application/xml", buffer: Buffer.from("<invalid"),
+  });
+  await desktop.getByRole("alert").getByText(/Invalid XML/).waitFor();
+
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
+  await mobile.goto(baseUrl);
+  await mobile.getByRole("heading", { name: "Audit evidence" }).waitFor();
+  assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390);
+  if (screenshots) {
+    await mobile.screenshot({ path: join(screenshots, "audit-mobile.png"), fullPage: true });
+  }
+  console.log("Desktop and mobile smoke checks passed.");
+} finally {
+  await browser.close();
+}
