@@ -68,3 +68,29 @@ def test_cycle_is_skipped(balance_source):
     original = filing.relationships[0]
     filing.relationships += (replace(original, parent=original.child, child=original.parent),)
     assert {c.reason for c in run_calculations(filing)} == {"cyclic calculation network"}
+
+
+def test_deep_network_marks_only_the_actual_cycle(balance_source):
+    from herculean_audit.calcgraph.graph import networks
+
+    filing = parse_source(balance_source)
+    template = filing.relationships[0]
+    arcs = [replace(template, parent=str(n), child=str(n + 1)) for n in range(2000)]
+    arcs += [replace(template, parent="1999", child="1998")]
+    (network,) = networks(tuple(arcs))
+    assert network.cyclic == {"1998", "1999"}
+
+
+def test_other_units_and_distinct_roles_never_fill_missing_children(balance_source):
+    filing = parse_source(balance_source)
+    filing.units["EUR"] = replace(
+        filing.units["USD"], id="EUR", numerator=("{http://www.xbrl.org/2003/iso4217}EUR",)
+    )
+    filing.facts = (*filing.facts[:2], replace(filing.facts[2], unit_id="EUR"))
+    filing.relationships = (
+        *filing.relationships,
+        replace(filing.relationships[0], role="urn:independent-role"),
+    )
+    checks = {check.role: check for check in run_calculations(filing)}
+    assert checks["http://www.xbrl.org/2003/role/link"].status == "skipped"
+    assert len(checks["urn:independent-role"].children) == 1

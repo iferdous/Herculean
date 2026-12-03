@@ -23,18 +23,42 @@ class CalculationNetwork:
 
 
 def _cycle_nodes(edges: dict[str, list[Relationship]]) -> set[str]:
+    # Two iterative passes avoid both recursion limits and a graph walk per parent.
+    children = {parent: [arc.child for arc in arcs] for parent, arcs in edges.items()}
+    parents: dict[str, list[str]] = defaultdict(list)
+    for parent, successors in children.items():
+        for child in successors:
+            parents[child].append(parent)
+
+    visited = set()
+    finished = []
+    for start in children:
+        pending = [(start, False)]
+        while pending:
+            node, done = pending.pop()
+            if done:
+                finished.append(node)
+            elif node not in visited:
+                visited.add(node)
+                pending.append((node, True))
+                pending.extend((child, False) for child in children.get(node, ()))
+
     cyclic = set()
-    for start, arcs in edges.items():
-        seen = set()
-        remaining = [arc.child for arc in arcs]
-        while remaining:
-            node = remaining.pop()
-            if node == start:
-                cyclic.add(start)
-                break
-            if node not in seen:
-                seen.add(node)
-                remaining.extend(arc.child for arc in edges.get(node, ()))
+    assigned = set()
+    for start in reversed(finished):
+        if start in assigned:
+            continue
+        component = {start}
+        assigned.add(start)
+        pending_nodes = [start]
+        while pending_nodes:
+            for parent in parents.get(pending_nodes.pop(), ()):
+                if parent not in assigned:
+                    assigned.add(parent)
+                    component.add(parent)
+                    pending_nodes.append(parent)
+        if len(component) > 1 or start in children.get(start, ()):
+            cyclic.update(component)
     return cyclic
 
 
