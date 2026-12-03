@@ -1,0 +1,108 @@
+import { conceptName, grouped } from "./format.mjs";
+import type { Check, Report } from "./model";
+
+const verdicts = {
+  failed: "Mismatch",
+  passed: "Within tolerance",
+  skipped: "Skipped",
+};
+
+function Amount({ name, value }: { name: string; value: string | null }) {
+  return <div><dt>{name}</dt><dd>{grouped(value)}</dd></div>;
+}
+
+function Calculation({ check }: { check: Check }) {
+  return (
+    <details className="calculation">
+      <summary>
+        <span><b>{conceptName(check.parent)}</b><small>{check.context_id} · {check.unit_id}{check.status === "passed" && ` · ${grouped(check.reported)}`}</small></span>
+        <span className={`verdict ${check.status}`}>{verdicts[check.status]}</span>
+      </summary>
+      <div className="calc-expanded">
+        {check.reason && <p>{check.reason}</p>}
+        <p className="provenance">Reported fact {check.parent_fact_id ?? "without ID"} · XML line {check.parent_line}</p>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Contributor</th><th>Weight</th><th>Value</th><th>XML line</th></tr></thead>
+            <tbody>{check.children.map((child) => (
+              <tr key={child.concept}>
+                <th scope="row" title={child.concept}>{conceptName(child.concept)}</th>
+                <td>{child.weight}</td><td>{grouped(child.value)}</td><td>{child.line}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+        {check.reported_interval && check.expected_interval && (
+          <p className="provenance">
+            Reported interval {grouped(check.reported_interval.low)} to {grouped(check.reported_interval.high)}.
+            {" "}Calculated interval {grouped(check.expected_interval.low)} to {grouped(check.expected_interval.high)}.
+          </p>
+        )}
+      </div>
+    </details>
+  );
+}
+
+export function Evidence({ report, title }: { report: Report; title?: string }) {
+  const kinds: Record<string, string> = {
+    synthetic: "Synthetic fixture",
+    "public-replay": "Public filing replay",
+    edgar: "SEC filing",
+    upload: "Local upload",
+    herculean: "Herculean corpus",
+  };
+  return (
+    <section className="evidence" aria-label="Audit results">
+      <div className="result-heading">
+        <div>
+          <h2>Audit evidence</h2>
+          <p className="provenance">{title && report.source_kind !== "synthetic" ? `${title} · ` : ""}{kinds[report.source_kind] ?? "Local filing"} · Engine {report.engine_version}
+            {report.run_id && (report.cached ? " · Cache hit" : " · Fresh run")}
+          </p>
+        </div>
+        {report.source_url && <a href={report.source_url} target="_blank" rel="noreferrer">View SEC filing</a>}
+      </div>
+
+      <dl className="stats">
+        <div><dt>Findings</dt><dd>{report.findings.length}</dd></div>
+        <div><dt>Checks passed</dt><dd>{report.summary.passed}</dd></div>
+        <div><dt>Skipped</dt><dd>{report.summary.skipped}</dd></div>
+        <div><dt>Facts read</dt><dd>{report.facts_count}</dd></div>
+      </dl>
+
+      {report.source_kind === "public-replay" && (
+        <p className="source-note">Three published balance-sheet values replayed in a reconstructed XBRL fixture.</p>
+      )}
+
+      {report.findings.map((finding, index) => (
+        <article className="finding" key={`${finding.rule_id}-${finding.line}-${index}`}>
+          <div className="finding-heading">
+            <h3>{finding.label}</h3>
+            <code>{finding.rule_id}</code>
+          </div>
+          <p>{finding.message}</p>
+          <dl className="amounts">
+            <Amount name="Reported" value={finding.reported} />
+            <Amount name="Expected" value={finding.expected} />
+            <Amount name="Difference" value={String(finding.difference ?? "—")} />
+            <Amount name="Tolerance" value={finding.tolerance} />
+          </dl>
+          <p className="provenance">Source XML line {finding.line}
+            {finding.fact_id && <> · <code>{finding.fact_id}</code></>}
+          </p>
+        </article>
+      ))}
+
+      <h3 className="network-title">Calculation relationships</h3>
+      {report.checks.length ? report.checks.map((check) => (
+        <Calculation key={`${check.role}-${check.arcrole}-${check.parent}-${check.parent_line}`} check={check} />
+      )) : <p className="source-note">No calculation relationships were tested.</p>}
+      {report.issues.length > 0 && (
+        <details className="coverage">
+          <summary>{report.issues.length} coverage notes</summary>
+          <ul>{report.issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul>
+        </details>
+      )}
+    </section>
+  );
+}
