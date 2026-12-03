@@ -11,6 +11,17 @@
 | 6 · Demo | Desktop and mobile browser checks, synthetic mismatch, Apple and Microsoft replays | Original filing cases and a populated corpus scoreboard |
 | 7 · Preview | Documented demo and verification commands | Benchmark-backed release evidence and multi-platform CI |
 
+## Local measurements
+
+On an Apple M3 with Python 3.13.7, **46 tests passed** and the XBRL, calculation and rule modules had **87.73% line coverage**. The production frontend build and desktop and mobile browser smoke checks passed.
+
+| Synthetic API path | Runs | P50 | P95 |
+| --- | ---: | ---: | ---: |
+| New three-fact XBRL bundle | 30 | 17.912 ms | 22.322 ms |
+| Cached replay | 30 | 5.450 ms | 7.644 ms |
+
+The harness measured end-to-end local TestClient requests with DuckDB persistence. The results describe the three-fact synthetic input and include no remote SEC download or model calls. [Machine-readable measurement](measurements/synthetic-api-m3.json)
+
 ## Interpretation
 
 The dataset card reports 158 filing folders and 4,959 assertions. These are published coverage figures. The repository scorer requires an explicit key derived from the available files and reports overlap with observed labels. It reports a flag rate on unlabelled filings and leaves verified negative cases unmeasured until a negative set exists. [Herculean dataset card](https://huggingface.co/datasets/TheFinAI/Herculean)

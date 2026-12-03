@@ -4,6 +4,8 @@ A deterministic XBRL review tool that traces a reported SEC filing total to the 
 
 The starter case flags a synthetic **$4,000** discrepancy. Opening the calculation shows exactly how the engine reached the result. Two additional cases replay published balance-sheet figures from Apple and Microsoft. The [recruiter walkthrough](docs/recruiter-walkthrough.md) connects those examples to real reporting and financial data workflows.
 
+[View the live-run screenshot](docs/demo-audit.png) · [Validation and limitations](docs/validation.md)
+
 ## Run the demo
 
 For a saved preview with no API or dataset credentials, use Node 22.12+.
