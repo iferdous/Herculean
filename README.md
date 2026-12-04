@@ -100,3 +100,5 @@ python scripts/evaluate_snapshot.py
 </details>
 
 [Scope and known limits](docs/validation.md) · [Interview walkthrough](docs/recruiter-walkthrough.md)
+
+Licensed under the [MIT License](LICENSE).
