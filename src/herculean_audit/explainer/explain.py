@@ -29,8 +29,8 @@ class Selector(Protocol):
 
     model: str
 
-    def maximum_cost(self) -> Decimal:
-        """Price upper bound using the configured model limits."""
+    def maximum_cost(self, prompt: dict) -> Decimal:
+        """Estimate the reservation for the exact selectable evidence."""
 
     def generate(self, prompt: dict) -> Selection:
         """Choose a review focus and evidence key from the supplied options."""
@@ -67,27 +67,25 @@ def explain(
             if not public or selector is None or ledger is None:
                 status = "unavailable"
             else:
+                evidence_keys = [item["key"] for item in evidence[:24]]
+                prompt = {
+                    "rule": finding["rule_id"],
+                    "options": list(FOCI),
+                    "evidence_keys": evidence_keys,
+                }
                 try:
-                    amount = selector.maximum_cost()
+                    amount = selector.maximum_cost(prompt)
                     if amount > MAX_FILING_COST:
                         raise BudgetExceeded("Filing explanation exceeds its cost cap")
                     reservation = ledger.reserve(selector.model, amount)
-                    selection = selector.generate(
-                        {
-                            "rule": finding["rule_id"],
-                            "options": list(FOCI),
-                            "evidence_keys": [item["key"] for item in evidence[:24]],
-                        }
-                    )
+                    selection = selector.generate(prompt)
                     ledger.settle(
                         reservation,
                         selector.cost(selection),
                         selection.input_tokens,
                         selection.output_tokens,
                     )
-                    if selection.focus not in FOCI or selection.citation_key not in {
-                        item["key"] for item in evidence[:24]
-                    }:
+                    if selection.focus not in FOCI or selection.citation_key not in evidence_keys:
                         raise ValueError("Unrecognized focus or citation")
                     focus, chosen = selection.focus, selection.citation_key
                     mode = status = "model-selected"

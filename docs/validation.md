@@ -9,7 +9,7 @@ The preview includes the authorized 157-folder run, live EDGAR reproduction, and
 | 2 · Rules | 81/110 calculation labels recovered with the same sum, 13/13 eligible sign labels, and eight scoped balance controls | Dimensional aggregation, wider sign coverage, and representative negative controls |
 | 3 · Storage | Live EDGAR import and replay of NFiniTi, date-preserving metadata, idempotent reimport, and 157-folder review queue | — |
 | 4 · API | Structured errors, upload bounds, persistent cache, and small-to-large real filing timings | Concurrent load and hosted backend measurements |
-| 5 · Explanations | XML pointer checks, mocked selection, budget refusal and template fallback | Live opt-in provider evaluation |
+| 5 · Explanations | XML pointer checks, a mocked under-cap request using the shipped adapter, over-budget refusal, and template fallback | Live opt-in provider evaluation |
 | 6 · Demo | GitHub Pages, direct links to saved evidence, and desktop and mobile browser checks | Local API required for running new audits |
 | 7 · Preview | Verified release, documented operator workflow, and Linux and macOS CI | — |
 

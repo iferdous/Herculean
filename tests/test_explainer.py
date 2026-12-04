@@ -1,7 +1,11 @@
+import json
 from decimal import Decimal
 
+import httpx
+
 from herculean_audit.explainer.budget import BudgetLedger
-from herculean_audit.explainer.explain import Selection, explain
+from herculean_audit.explainer.explain import MAX_FILING_COST, OUTPUT_LIMIT, Selection, explain
+from herculean_audit.explainer.openai_provider import OpenAISelector
 from herculean_audit.rules.engine import audit
 from herculean_audit.xbrl.source import parse_source
 
@@ -13,7 +17,7 @@ class MockSelector:
         self.calls = 0
         self.citation = citation
 
-    def maximum_cost(self):
+    def maximum_cost(self, _prompt):
         return Decimal("0.01")
 
     def generate(self, _prompt):
@@ -71,3 +75,70 @@ def test_explainer_respects_budget_and_local_uploads(tmp_path, balance_source):
     )
     assert selector.calls == 1
     assert result["explanations"][0]["selected_citation"] == "child-1"
+
+
+def test_openai_reserves_only_the_selection_request(tmp_path, balance_source, monkeypatch):
+    selector = OpenAISelector(
+        "test-key", "gpt-5.2-2025-12-11", Decimal("1.75"), Decimal("14"), 400_000
+    )
+    ledger = BudgetLedger(tmp_path / "budget.sqlite")
+    calls = []
+
+    def respond(request):
+        body = json.loads(request.content)
+        prompt = json.loads(body["input"])
+        calls.append(prompt)
+        assert body["max_output_tokens"] == OUTPUT_LIMIT == 64
+        assert body["store"] is False
+        assert "tools" not in body
+        assert prompt["evidence_keys"] == ["reported", "child-1", "child-2"]
+        assert (
+            Decimal(0) < ledger.committed_usd() == selector.maximum_cost(prompt) < MAX_FILING_COST
+        )
+        return httpx.Response(
+            200,
+            json={
+                "output": [
+                    {
+                        "content": [
+                            {
+                                "type": "output_text",
+                                "text": json.dumps({"focus": "source", "citation_key": "child-1"}),
+                            }
+                        ]
+                    }
+                ],
+                "usage": {"input_tokens": 340, "output_tokens": 20},
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(respond))
+    monkeypatch.setattr(httpx, "Client", lambda **_kwargs: client)
+    report = dict(audit(parse_source(balance_source)).to_dict(), source_kind="synthetic")
+    result = explain(report, requested=True, selector=selector, ledger=ledger)
+
+    assert len(calls) == 1
+    assert result["explanation_status"] == "model-selected"
+    assert result["findings"] == report["findings"]
+    assert result["explanations"][0]["selected_citation"] == "child-1"
+    assert ledger.committed_usd() == Decimal("0.000875")
+
+
+def test_oversized_evidence_refuses_before_reserving_or_calling(
+    tmp_path, balance_source, monkeypatch
+):
+    def unexpected_request(**_kwargs):
+        raise AssertionError("Over-budget evidence reached the provider")
+
+    selector = OpenAISelector(
+        "test-key", "gpt-5.2-2025-12-11", Decimal("1.75"), Decimal("14"), 400_000
+    )
+    ledger = BudgetLedger(tmp_path / "budget.sqlite")
+    evidence = [{"key": str(index) + "a" * 4_000} for index in range(12)]
+    monkeypatch.setattr("herculean_audit.explainer.explain.citations", lambda *_args: evidence)
+    monkeypatch.setattr(httpx, "Client", unexpected_request)
+    report = dict(audit(parse_source(balance_source)).to_dict(), source_kind="synthetic")
+    result = explain(report, requested=True, selector=selector, ledger=ledger)
+
+    assert result["explanation_status"] == "budget"
+    assert ledger.committed_usd() == Decimal(0)
