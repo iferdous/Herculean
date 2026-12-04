@@ -2,7 +2,7 @@
 
 Herculean checks the **machine-readable facts in SEC filings** before a reviewer or data pipeline relies on them. Give it extracted XBRL and its calculation linkbases. It recomputes supported totals, checks reporting contexts and units, and returns the facts and XML lines behind each decision.
 
-[Inspect a real cash-flow finding](#inspect-a-real-cash-flow-finding) · [Replay a filing correction](#replay-rtb-digitals-15-million-correction) · [Audit a batch](#put-a-batch-through-review) · [How the arithmetic works](#follow-a-finding-back-to-the-filing) · [Measured results](#what-has-been-measured)
+[Open the live demo](https://iferdous.github.io/Herculean/?case=10k-aoix-20231031) · [Replay a filing correction](#replay-rtb-digitals-15-million-correction) · [Audit a batch](#put-a-batch-through-review) · [Measured results](#what-has-been-measured)
 
 ## Why build this?
 
@@ -20,7 +20,7 @@ NFiniTi’s FY 2023 filing reports **$17,507 used** in operating activities. Its
 
 ![The NFiniTi cash-flow audit showing a negative reported total, a positive computed total, and the two weighted inputs](docs/benchmark-audit.png)
 
-Select **NFiniTi · FY 2023** in the browser demo to inspect the saved trace, or run the batch command against the downloaded folder `10k-aoix-20231031`. This is an original filing from the benchmark. [Case arithmetic and exact replay](docs/benchmark-replay.md#follow-the-nfiniti-sign-discrepancy)
+Open the saved trace to inspect the current and prior reporting periods. To replay it yourself, audit the downloaded folder `10k-aoix-20231031` or import the filing from EDGAR using the steps below. [Open the NFiniTi demo](https://iferdous.github.io/Herculean/?case=10k-aoix-20231031) · [Case arithmetic and exact replay](docs/benchmark-replay.md#follow-the-nfiniti-sign-discrepancy)
 
 ## Replay RTB Digital’s $15 million correction
 
@@ -83,7 +83,7 @@ The same engine powers the Python CLI, the DuckDB-backed API, and the React revi
 <details>
 <summary>Open the browser interface or import an EDGAR filing</summary>
 
-With Node 22.12 or later, run the saved cases without the API.
+The public demo serves saved cases. To audit your own filing in the browser, open the local workspace with Node 22.12 or later.
 
 ```bash
 npm --prefix frontend ci
@@ -97,10 +97,10 @@ python scripts/seed_demo.py
 python -m uvicorn herculean_audit.api.app:app --host 127.0.0.1 --port 8000
 ```
 
-For a live EDGAR import, set `HERCULEAN_SEC_USER_AGENT` to your project name and real contact email. The example below imports Apple’s FY 2023 submission by CIK, form and reporting date.
+Set `HERCULEAN_SEC_USER_AGENT` to your project name and real contact email. With the API stopped, import NFiniTi’s FY 2023 submission into the local DuckDB file. Run the import again to verify it reuses the existing accession. Start the API and select the imported filing to rerun the audit.
 
 ```bash
-python scripts/ingest_edgar.py 320193 10-K 2023-09-30
+python scripts/ingest_edgar.py 1544400 10-K 2023-10-31
 ```
 
 [API reference on localhost](http://127.0.0.1:8000/docs) · [Paid explainer configuration](docs/paid-explainer.md)
@@ -109,15 +109,21 @@ python scripts/ingest_edgar.py 320193 10-K 2023-09-30
 
 ## What has been measured?
 
+<!-- measurement-table:start -->
+
 | Evidence | Measured result | Scope |
 | --- | --- | --- |
-| Public disclosure replays | **3 discrepancies detected, 3 reviewed controls matched** | RTB unit, SEC example scale, and Apple period mutation. The inputs are reconstructions. |
-| Original SEC filings | **157 of 157 folders parsed**, 210,075 facts | The pinned snapshot includes two legacy XML instances. |
-| DQC label recovery | **81 of 110 calculation labels** reproduced the same child sum | 28 calculations skipped and one had no matching calculation. |
-| Batch review | **120 review, 37 inconclusive, 0 invalid** | All downloaded folders. The benchmark is a pre-flagged cohort. |
-| Local API timing | **17.912 ms** new bundle p50 and **5.450 ms** cached replay p50 | 30 requests per path on an Apple M3, with the three-fact fixture. |
+| Public disclosure replays | **3 discrepancies detected, 3 controls matched** | Source-backed reconstructions for RTB unit, SEC example scale, and Apple period. |
+| Original SEC filings | **157 of 157 folders parsed**, 210,075 facts | The pinned snapshot includes 2 legacy XML instances. |
+| Independent fact comparison | **210,075 records matched Arelle** | Exact tagged fact records across 157 filing folders. |
+| DQC label recovery | **81 of 110 calculation labels** reproduced the same child sum | 28 skipped and 1 lacked a matching calculation. |
+| Batch review | **120 review, 37 inconclusive, 0 invalid** | All downloaded folders in a pre-flagged cohort. |
+| Known-good balance controls | **8 passed, 8 paired discrepancies detected** | One consolidated year-end identity per filing, checked against SEC Company Facts. |
+| Local API timing | **8.59 s → 1.83 s** cold upload p50 | 14,166-fact filing, 10 samples per path and version on an Apple M3. |
 
-The downloaded snapshot contains **362 assertions**, compared with **4,959** on the dataset card. The scoped negative-value check recovered **13 of 13** eligible labels out of 116, and dimensional aggregation remains outside coverage. These runs measure recovery of known labels. The data does not establish precision or a false-positive rate. [Full benchmark, misses, and reproduction](docs/benchmark-replay.md) · [Latency measurement](docs/measurements/synthetic-api-m3.json)
+<!-- measurement-table:end -->
+
+The downloaded snapshot contains **362 assertions**, compared with **4,959** on the dataset card. The scoped negative-value check recovered **13 of 13** eligible labels out of 116. The balance controls apply to one rule and one reporting context per filing. Benchmark-wide precision, false-positive rates, and dimensional coverage remain open. [Benchmark scope and misses](docs/benchmark-replay.md) · [Balance-control receipts](docs/measurements/sec-balance-controls.json) · [Latency receipts](docs/measurements/representative-api-m3.json)
 
 <details>
 <summary>Run the tests and the authorized benchmark</summary>
@@ -127,7 +133,7 @@ python -m pip install -r requirements-dev.txt -r requirements-benchmark.txt
 ruff check .
 ruff format --check .
 pytest -q
-python scripts/compare_arelle.py tests/fixtures/synthetic/balance
+python scripts/compare_arelle.py tests/fixtures/synthetic/balance --strict
 npm --prefix frontend test
 npm --prefix frontend run build
 ```
