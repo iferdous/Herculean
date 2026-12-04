@@ -34,3 +34,5 @@ FastAPI runs blocking work outside the event loop. A local writer owns DuckDB, a
 ## Boundaries
 
 The parser supports extracted XBRL instances and a local taxonomy subset. It leaves iXBRL transformation, full discoverable taxonomy validation, semantic correctness, and complete official DQC parity for later work. Missing benchmark labels cannot certify that a filing is clean.
+
+A conversion probe against NFiniTi’s original inline filing loaded the base taxonomy offline. The numeric facts matched the SEC-extracted instance in the probe. The bundled converter reported unknown SEC transformations for filing metadata. Direct intake needs the SEC transformation registry and a parity test against the extracted instance before it can support the same audit guarantees, including tag values and source provenance. Until then, use EDGAR’s extracted instance with its local linkbases. [Original SEC filing](https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/aoix_10k.htm) · [Arelle SEC transformation plugin](https://github.com/arelle/arelle/blob/master/docs/source/plugins/popular/transforms_sec.md)
