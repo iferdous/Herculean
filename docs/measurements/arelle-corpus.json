@@ -1,0 +1,21 @@
+{
+  "snapshot_revision": "16b87963c31c4ba02b60efd27efdcc824b8cee01",
+  "arelle_version": "2.47.6",
+  "network": "offline",
+  "taxonomy_inputs": 25,
+  "taxonomy_manifest_sha256": "a33561b5d1c894af15df329bb03aea931208ab4dbb9141ef6a9a407e7736759e",
+  "fact_key": [
+    "expanded concept",
+    "context ID",
+    "unit ID",
+    "stripped lexical value",
+    "nil flag"
+  ],
+  "filing_folders": 157,
+  "reference_loaded": 157,
+  "reference_partial": 0,
+  "exact_match_filings": 157,
+  "matched": 210075,
+  "reference_only": 0,
+  "engine_only": 0
+}

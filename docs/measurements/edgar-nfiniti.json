@@ -1,0 +1,23 @@
+{
+  "accession": "0001477932-24-000456",
+  "period_end": "2023-10-31",
+  "source_url": "https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/aoix_10k.htm",
+  "bundle_sha256": "2e81349df9cf63f8b411753b3da6916d98e58bf827ef7ab07878c07a723edd95",
+  "first_import_inserted": true,
+  "reimport_inserted": false,
+  "facts_read": 178,
+  "calculation_checks": {
+    "passed": 20,
+    "failed": 2,
+    "skipped": 24
+  },
+  "cash_flow": {
+    "parent": "{http://fasb.org/us-gaap/2023}NetCashProvidedByUsedInOperatingActivities",
+    "context_id": "From2022-11-01to2023-10-31",
+    "parent_line": 851,
+    "reported": "-17507",
+    "expected": "17819",
+    "difference": "-35326",
+    "tolerance": "1.5"
+  }
+}
