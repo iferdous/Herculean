@@ -6,7 +6,7 @@ The preview includes the authorized 157-folder run, live EDGAR reproduction, and
 | --- | --- | --- |
 | 0 · Setup | Local Python environment, budget reservations, and verified Linux and macOS jobs | — |
 | 1 · Parser | 157/157 folders parsed and 210,075 tagged fact records matched offline Arelle | Full taxonomy and XBRL conformance validation |
-| 2 · Rules | 81/110 calculation labels recovered with the same sum, 13/13 eligible sign labels, and eight scoped balance controls | Dimensional aggregation, wider sign coverage, and representative negative controls |
+| 2 · Rules | 81/110 calculation labels recovered with the same sum, 16/65 stock-class labels recovered with the same sum, 13/13 eligible sign labels, and eight scoped balance controls | More dimensional axes, wider sign coverage, and representative negative controls |
 | 3 · Storage | Live EDGAR import and replay of NFiniTi, date-preserving metadata, idempotent reimport, and 157-folder review queue | — |
 | 4 · API | Structured errors, upload bounds, persistent cache, and small-to-large real filing timings | Concurrent load and hosted backend measurements |
 | 5 · Explanations | XML pointer checks, a mocked under-cap request using the shipped adapter, over-budget refusal, and template fallback | Live opt-in provider evaluation |
@@ -15,7 +15,15 @@ The preview includes the authorized 157-folder run, live EDGAR reproduction, and
 
 ## Local measurements
 
-On an Apple M3 with Python 3.13.7, **62 tests passed** and the XBRL, calculation, and rule modules had **88.52% line coverage**. The suite includes 256 generated filing bundles that vary signed weights, rounding precision, and missing children. The Linux and macOS CI matrix passed, along with Chromium runs against the local API and the published demo. [CI run](https://github.com/iferdous/Herculean/actions/runs/47232228126) · [Pages deployment](https://github.com/iferdous/Herculean/actions/runs/47232228090)
+On an Apple M3 with Python 3.13.7, **68 tests passed** and **88.46%** of executable lines across the Python package were covered. The entire-package CI gate is **87%** across Linux, macOS Intel and macOS ARM. The suite includes 256 generated filing bundles that vary signed weights, rounding precision, and missing children. [Per-package coverage receipt](measurements/full-package-coverage.json) · [CI workflow](https://github.com/iferdous/Herculean/actions/workflows/ci.yml)
+
+The opt-in EDGAR tests fetch the original filings, register each bundle in a fresh DuckDB store, and verify exact audit results through FastAPI. NFiniTi’s 178 facts reproduce the **−$17,507** to **+$17,819** discrepancy, a **$35,326** gap at **$1.50** tolerance. American Electric Power exercises a **14,166-fact** submission and reproduces a long-term-debt calculation discrepancy. Both tests assert that reimport and a cached audit preserve the original evidence. [NFiniTi receipt](measurements/edgar-nfiniti.json) · [AEP SEC accession](https://www.sec.gov/Archives/edgar/data/4904/000000490422000024/0000004904-22-000024-index.htm)
+
+Set `HERCULEAN_SEC_USER_AGENT` to your project name and contact email, then run the integration tests separately.
+
+```bash
+pytest -q -m integration tests/test_edgar_integration.py
+```
 
 A fresh GitHub clone of `v0.1.0-preview.2` installed through the README commands, reproduced the original and amended RTB decisions, and wrote the expected $4,000 finding to a batch queue. The source-backed fixtures run without Hugging Face credentials.
 

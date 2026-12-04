@@ -1,0 +1,61 @@
+{
+  "platform": "Darwin arm64, Python 3.13.7",
+  "command": "pytest -q --cov=herculean_audit --cov-fail-under=87",
+  "tests_passed": 68,
+  "line_coverage_percent": 88.46,
+  "covered_statements": 1770,
+  "total_statements": 2001,
+  "gate_percent": 87,
+  "packages": {
+    "api": {
+      "covered": 174,
+      "statements": 188,
+      "percent": 92.55
+    },
+    "calcgraph": {
+      "covered": 177,
+      "statements": 183,
+      "percent": 96.72
+    },
+    "eval": {
+      "covered": 268,
+      "statements": 324,
+      "percent": 82.72
+    },
+    "explainer": {
+      "covered": 162,
+      "statements": 175,
+      "percent": 92.57
+    },
+    "ingest": {
+      "covered": 110,
+      "statements": 130,
+      "percent": 84.62
+    },
+    "package root": {
+      "covered": 1,
+      "statements": 1,
+      "percent": 100.0
+    },
+    "review": {
+      "covered": 57,
+      "statements": 63,
+      "percent": 90.48
+    },
+    "rules": {
+      "covered": 343,
+      "statements": 365,
+      "percent": 93.97
+    },
+    "store": {
+      "covered": 145,
+      "statements": 153,
+      "percent": 94.77
+    },
+    "xbrl": {
+      "covered": 333,
+      "statements": 419,
+      "percent": 79.47
+    }
+  }
+}
