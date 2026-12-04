@@ -1,0 +1,127 @@
+[
+  {
+    "file": "sec-2021.zip",
+    "url": "https://xbrl.sec.gov/2021.zip",
+    "sha256": "0b834bdf26f5880a2ccfe7fe973940ee41ad746d8f8a782d3649f0dfdad5b53b"
+  },
+  {
+    "file": "sec-2021q4.zip",
+    "url": "https://xbrl.sec.gov/2021q4.zip",
+    "sha256": "47af85b71de99b09688fd4ea2be32cab9329b28e55409b4a400a85e430ffbbe7"
+  },
+  {
+    "file": "sec-2022.zip",
+    "url": "https://xbrl.sec.gov/2022.zip",
+    "sha256": "b9f01a19df2e286f016e89239f616c0dd1012c3477947a7374d02c84ebd06568"
+  },
+  {
+    "file": "sec-2022q4.zip",
+    "url": "https://xbrl.sec.gov/2022q4.zip",
+    "sha256": "36bb9dbbdfb06e1119dd2fabd887ad1fa4f670816f964a1b66ce4624c3632f9f"
+  },
+  {
+    "file": "sec-2023.zip",
+    "url": "https://xbrl.sec.gov/2023.zip",
+    "sha256": "0b5cd8689d9b2fdda525b15603b459171c624e175079d90a917ca1e518c592e4"
+  },
+  {
+    "file": "sec-2024.zip",
+    "url": "https://xbrl.sec.gov/2024.zip",
+    "sha256": "418477e806d5a2d6b21376a26c01fc373d549dae8d18f223a6ebddf80680bdf0"
+  },
+  {
+    "file": "srt-2020.zip",
+    "url": "https://xbrl.fasb.org/srt/2020/srt-2020-01-31.zip",
+    "sha256": "57168b52f9e8da5bc9aa593f6a6aacc581c83877b59fe8d43291730da1bc840c"
+  },
+  {
+    "file": "srt-2021.zip",
+    "url": "https://xbrl.fasb.org/srt/2021/srt-2021-01-31.zip",
+    "sha256": "096cc522a9b7424d07459df76ffd4462dd74b910e702901a4f587960009c4327"
+  },
+  {
+    "file": "srt-2022.zip",
+    "url": "https://xbrl.fasb.org/srt/2022/srt-2022.zip",
+    "sha256": "37d0156ccc5ee77594a84109eb475ca3fe75a56ff25069e261e943d451451c9f"
+  },
+  {
+    "file": "srt-2022q3.zip",
+    "url": "https://xbrl.fasb.org/srt/2022q3/srt-2022q3.zip",
+    "sha256": "5fa4105186902937112e87368c857393081e481caeed879b3d5dc7e9d8f636e5"
+  },
+  {
+    "file": "srt-2023.zip",
+    "url": "https://xbrl.fasb.org/srt/2023/srt-2023.zip",
+    "sha256": "e1a667a56cde32af35fcf5a1936691bd4d22e52a29ce2af7218c5ef4c23810de"
+  },
+  {
+    "file": "srt-2024.zip",
+    "url": "https://xbrl.fasb.org/srt/2024/srt-2024.zip",
+    "sha256": "136d16f1bf62ca1966300231b2b399f90631ba703381aeec467e9bec4f3867eb"
+  },
+  {
+    "file": "us-gaap-2020.zip",
+    "url": "https://xbrl.fasb.org/us-gaap/2020/us-gaap-2020-01-31.zip",
+    "sha256": "043d45481d7baacb2f04ebd97dbcfecdc6706b74e38fe002c4b4703ef7a0a4d2"
+  },
+  {
+    "file": "us-gaap-2021.zip",
+    "url": "https://xbrl.fasb.org/us-gaap/2021/us-gaap-2021-01-31.zip",
+    "sha256": "2e4309134cf62ff7ad61a371333fe52c6002279706bba244b63b4e64b8274843"
+  },
+  {
+    "file": "us-gaap-2022.zip",
+    "url": "https://xbrl.fasb.org/us-gaap/2022/us-gaap-2022.zip",
+    "sha256": "8af6fbbcec3818cd372f391cece9e62018e115b7b65ea75a6a38b9709af3ab37"
+  },
+  {
+    "file": "us-gaap-2022q3.zip",
+    "url": "https://xbrl.fasb.org/us-gaap/2022q3/us-gaap-2022q3.zip",
+    "sha256": "865636bcc0f5f0d3b6c8ace11c6ed5e515e45c46b61936d03bac79080a348773"
+  },
+  {
+    "file": "us-gaap-2023.zip",
+    "url": "https://xbrl.fasb.org/us-gaap/2023/us-gaap-2023.zip",
+    "sha256": "b48fbb7be5cbaef5532ebff51394176ca6e7241ffce5fc88812485b8e6f9d6fd"
+  },
+  {
+    "file": "us-gaap-2024.zip",
+    "url": "https://xbrl.fasb.org/us-gaap/2024/us-gaap-2024.zip",
+    "sha256": "decdd417d86ff7bfb5ca166c0ca1001017aea873673544a8d7f91c34bf5d82df"
+  },
+  {
+    "file": "sec-legacy-dei-2020.zip",
+    "url": "https://xbrl.sec.gov/dei/2020/dei-2020.zip",
+    "sha256": "3c2e31e895ae1e0efb4eaefae4f164f5175e8251b3205d76355f2708802e0618"
+  },
+  {
+    "file": "sec-legacy-country-2020.zip",
+    "url": "https://xbrl.sec.gov/country/2020/country-2020.zip",
+    "sha256": "5197dba59dd65f72edd241396ba817d807b541a75c01a4923a38620ffcaca91e"
+  },
+  {
+    "file": "sec-legacy-currency-2020.zip",
+    "url": "https://xbrl.sec.gov/currency/2020/currency-2020.zip",
+    "sha256": "ea0a4859388ed76f45fd63c9e0fce4996f8259ab457bb536001ffab194f636e9"
+  },
+  {
+    "file": "sec-legacy-exch-2020.zip",
+    "url": "https://xbrl.sec.gov/exch/2020/exch-2020.zip",
+    "sha256": "4fc40b83be8afdcb8f2e1a474411dccb920d8c724731574114edbadc7b17e95d"
+  },
+  {
+    "file": "sec-legacy-sic-2020.zip",
+    "url": "https://xbrl.sec.gov/sic/2020/sic-2020.zip",
+    "sha256": "3067a74fa63ddee0aff135132a01faec3734547a43584aa827600cb097d62be0"
+  },
+  {
+    "file": "naics-2017-01-31.xsd",
+    "url": "https://xbrl.sec.gov/naics/2017/naics-2017-01-31.xsd",
+    "sha256": "ce8c92f401f8cc9273967ce0191755b68da4ef776c1661506004af03afc3f2a7"
+  },
+  {
+    "file": "stpr-2018-01-31.xsd",
+    "url": "https://xbrl.sec.gov/stpr/2018/stpr-2018-01-31.xsd",
+    "sha256": "dc7c94a9c39877b0b89b6e2811dcae288a4f90dae09daef395eaafcf213b712a"
+  }
+]
