@@ -26,6 +26,54 @@ A financial data team can inspect the flagged tag and its calculation link befor
 
 [Parser and queue receipt](measurements/herculean-parser-m3.json) · [Label recovery receipt](../frontend/src/benchmark-data.json)
 
+## Why calculations skip
+
+The replay skipped **18,000 of 29,630 checks (60.75%)**. The table counts the first blocker for each check. A missing child means the engine found no comparable fact. The dimension code identifies cases where a usable child exists in the same period and otherwise compatible scope with extra dimensions. Whether those facts can be added is a separate check.
+
+| First blocker | Checks | Share of skips |
+| --- | ---: | ---: |
+| `missing_child` | 15,514 | 86.19% |
+| `other` | 1,331 | 7.39% |
+| `unsupported_dimension` | 1,155 | 6.42% |
+| `unresolved_concept` | 0 | 0.00% |
+| `conflicting_duplicate` | 0 | 0.00% |
+| `cyclic` | 0 | 0.00% |
+| `invalid_arc` | 0 | 0.00% |
+| `ambiguous_weights` | 0 | 0.00% |
+
+The JSON receipt preserves all 313 underlying descriptions for `other`. The largest single description is “parent value is nil, unsupported, or ambiguous.” [Machine-readable receipt](measurements/skip-reasons.json)
+
+```bash
+python scripts/evaluate_calculation_coverage.py data/herculean/auditing_env/XBRL
+```
+
+## Manual review of 20 failed calculations
+
+The fixed seed sampled 20 of the 569 failures across all contexts and roles. Four reproduced an independently labelled DQC 0126 failure, 14 traced to the calculation links, and two need human review. The sample identified zero engine artefacts. Here, `true_violation` means the exact tagged value and linked sum were independently corroborated by a DQC label. A `linkbase_quirk` means the published presentation reconciles or explains the discrepancy with the links. These verdicts concern individual tagged calculations. Filing-wide accuracy remains unmeasured.
+
+| Filing | Rule | Reported → linked sum | Verdict | Evidence |
+| --- | --- | ---: | --- | --- |
+| [10k-ncmi-20231228](https://www.sec.gov/Archives/edgar/data/1377630/000137763024000042/ncmi-20231228.htm) | CALC_SUM | 32,600,000 → −17,800,000 | `linkbase_quirk` | The rendered cash flows include $49.5M in reconsolidated cash, $0.3M in asset-sale proceeds and $0.6M in equity-investment proceeds absent from the linked sum. |
+| [10k-bnft-20211231](https://www.sec.gov/Archives/edgar/data/1576169/000156459022008597/bnft-10k_20211231.htm) | CALC_SUM | 362,372,000 → 283,179,000 | `linkbase_quirk` | The balance sheet separately presents $79,193,000 in redeemable preferred stock, which exactly bridges the linked sum. |
+| [10k-sci-20211231](https://www.sec.gov/Archives/edgar/data/89089/000008908922000012/sci-20211231.htm) | CALC_SUM | 803,252,000 → −242,248,000 | `linkbase_quirk` | The linked sum includes only income-tax expense, and the rendered $1,045,500,000 in pretax income exactly bridges the gap. |
+| [10q-gmgi-20220131](https://www.sec.gov/Archives/edgar/data/1437925/000147793222001246/gmgi_10q.htm) | CALC_SUM | 78,964 → 1,616,112 | `linkbase_quirk` | The signed cash-flow rows add to $78,964, while the linkbase reverses the displayed directions of net income and receivables. |
+| [10q-celz-20240930](https://www.sec.gov/Archives/edgar/data/1081938/000165495424014287/isdr_10q.htm) | CALC_SUM | −970,032 → 5,872,262 | `needs_human_review` | Restoring the displayed negative sign of net loss moves the sum to −$1,840,788, leaving a discrepancy with −$970,032 reported. |
+| [10q-gmgi-20220131](https://www.sec.gov/Archives/edgar/data/1437925/000147793222001246/gmgi_10q.htm) | CALC_SUM / DQC.US.0126.9590 | −3,395,318 → 3,395,318 | `true_violation` | The pinned DQC label has the same reported value and calculated sum, with three negative payment facts given −1 weights. |
+| [10k-emn-20231231](https://www.sec.gov/Archives/edgar/data/915389/000091538924000016/emn-20231231.htm) | CALC_SUM | −4,000,000 → −15,000,000 | `linkbase_quirk` | The OCI tax note presents an $11M translation adjustment omitted from the links, which reconciles the subtotal. |
+| [10q-vadp-20230331](https://www.sec.gov/Archives/edgar/data/1700849/000118518523000526/vado20230331_10q.htm) | CALC_SUM | 7,371,452 → 8,993,327 | `linkbase_quirk` | Replacing the linked $2,464,246 notes payable with the displayed $842,371 current related-party loans reconciles the subtotal. |
+| [10q-king-20231231](https://www.sec.gov/Archives/edgar/data/1374881/000147793224000736/0001477932-24-000736-index.htm) | CALC_SUM / DQC.US.0126.9590 | −51,805 → 61,155 | `true_violation` | The pinned DQC label has the same reported value and calculated sum, and the negative net loss is reversed by its arc. |
+| [10k-nmrk-20211231](https://www.sec.gov/Archives/edgar/data/1690680/000169068022000011/nmrk-20211231.htm) | CALC_SUM / DQC.US.0126.9590 | −300,897,000 → 1,655,371,000 | `true_violation` | The pinned DQC label independently identifies the same 2021 adjusted-net-income fact with the same linked sum. |
+| [10k-grst-20231231](https://www.sec.gov/Archives/edgar/data/792935/000190359624000279/grst_10k.htm) | CALC_SUM | −72,184 → −1,996,597 | `linkbase_quirk` | The displayed operating cash flow of −$530,157 and investing cash flow of +$2,454,570 are both absent from the linked sum and together bridge it. |
+| [10q-uhal-20230930](https://www.sec.gov/Archives/edgar/data/4457/000000445723000084/uhal-20230930.htm) | CALC_SUM | 815,487,000 → 788,395,000 | `linkbase_quirk` | The segment disclosure includes $27,092,000 of equity in subsidiary earnings absent from the linked revenues less costs. |
+| [10q-rcat-20221031](https://www.sec.gov/Archives/edgar/data/748268/000155479522000405/rcat1215form10q.htm) | CALC_SUM / DQC.US.0126.9590 | 1,295,824 → 694,581 | `true_violation` | The pinned DQC label has the same reported value and calculated sum, and the linked sum omits the separately displayed $601,243 lease liability. |
+| [10q-sbux-20230101](https://www.sec.gov/Archives/edgar/data/829224/000082922423000017/sbux-20230101.htm) | CALC_SUM | 27,978,400,000 → 19,962,800,000 | `linkbase_quirk` | The comparative balance sheet includes an $8,015,600,000 operating lease right-of-use asset absent from the linked sum. |
+| [10k-opad-20211231](https://www.sec.gov/Archives/edgar/data/1825024/000095017022002999/opad-20211231.htm) | CALC_SUM | 143,220,000 → 143,215,000 | `linkbase_quirk` | The EPS note includes 5,000 dilutive restricted-stock-unit shares absent from the linked sum. |
+| [10q-rcat-20221031](https://www.sec.gov/Archives/edgar/data/748268/000155479522000405/rcat1215form10q.htm) | CALC_SUM | 5,439,421 → 6,189,246 | `linkbase_quirk` | The links include a $749,825 lease amount shown below the current-liabilities subtotal on the balance sheet. |
+| [10q-gevi-20240331](https://www.sec.gov/Archives/edgar/data/894556/000164033424000811/gevi_10q.htm) | CALC_SUM | −176,905 → 530,317 | `linkbase_quirk` | Retaining the displayed negative sign of the $353,611 net loss exactly reconciles the linked operating cash flow. |
+| [10q-celz-20240930](https://www.sec.gov/Archives/edgar/data/1081938/000165495424014287/isdr_10q.htm) | CALC_SUM | −12,153,213 → −12,917,589 | `linkbase_quirk` | Including both displayed preferred classes and using the displayed treasury and OCI signs adds exactly $764,376 to the linked sum. |
+| [10q-uhal-20230930](https://www.sec.gov/Archives/edgar/data/4457/000000445723000084/uhal-20230930.htm) | CALC_SUM | 15,211,493,000 → 14,784,714,000 | `linkbase_quirk` | The segment disclosure includes $426,779,000 of investment in subsidiaries absent from the linked asset sum. |
+| [10k-nmrk-20211231](https://www.sec.gov/Archives/edgar/data/1690680/000169068022000011/nmrk-20211231.htm) | CALC_SUM | −1,159,815,000 → −836,391,000 | `needs_human_review` | The rendered comparative subtotal and stored tag have opposite signs, so a single arithmetic reconciliation leaves the tagging issue open. |
+
 ## Do real filings pass the queue?
 
 The queue found **1,891 passing calculations** in nine of 10 separately selected EDGAR annual filings. The tenth produced no calculation checks. All 10 had coverage issues and zero findings, yielding **0 clear**, **0 review**, **10 inconclusive**, and **0 invalid**. Every accession was checked against the pinned benchmark’s 158 labelled accessions before the queue ran. The `clear` regression fixture verifies full clearance when checks pass and coverage is complete. This fixed EDGAR sample describes queue outcomes and leaves accuracy unmeasured. [EDGAR accession and coverage receipt](measurements/edgar-queue-sample.json) · [Clear-case regression](../tests/test_review_queue.py)

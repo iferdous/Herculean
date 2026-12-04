@@ -19,6 +19,7 @@ def _table() -> str:
     labels = benchmark["family_results"]["DQC.US.0126"]
     exact_sums = benchmark["calculation_expected_sum_matches"]
     controls = _read("docs/measurements/sec-balance-controls.json")
+    coverage = _read("docs/measurements/skip-reasons.json")
     edgar = _read("docs/measurements/edgar-queue-sample.json")
     queue = edgar["counts"]
     latency = _read("docs/measurements/representative-api-m3.json")
@@ -39,6 +40,12 @@ def _table() -> str:
             "reproduced the same child sum",
             f"{labels['calculation_skipped']} skipped and "
             f"{labels['no_matching_calculation']} lacked a matching calculation.",
+        ),
+        (
+            "[Calculation coverage](docs/benchmark-replay.md#why-calculations-skip)",
+            f"**{coverage['calculation_checks']['skipped']:,} skipped** "
+            f"({coverage['skip_percent_of_checks']:.2f}% of checks)",
+            "First blocker for each skip, plus a seeded manual review of failed checks.",
         ),
         (
             "Known-good balance controls",

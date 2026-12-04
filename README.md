@@ -20,6 +20,7 @@ Herculean traced the **$35,326 gap** to those two inputs. A downstream system re
 | --- | --- | --- |
 | Fact extraction | **210,075 exact matches** | Compared duplicate-preserving fact records with Arelle in 157 filing folders. |
 | DQC label recovery | **81 of 110 calculation labels** reproduced the same child sum | 28 skipped and 1 lacked a matching calculation. |
+| [Calculation coverage](docs/benchmark-replay.md#why-calculations-skip) | **18,000 skipped** (60.75% of checks) | First blocker for each skip, plus a seeded manual review of failed checks. |
 | Known-good balance controls | **8 passed, 8 paired discrepancies detected** | One consolidated year-end identity per filing, checked against SEC Company Facts. |
 | EDGAR outside the benchmark | **0 clear, 0 review, 10 inconclusive** | 10 fixed 10-Ks. 0 invalid. |
 | Local API timing | **8.59 s → 1.83 s** cold upload p50 | 14,166-fact filing, 10 samples per path and version on an Apple M3. |

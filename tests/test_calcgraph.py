@@ -5,7 +5,8 @@ from random import Random
 import pytest
 from lxml import etree
 
-from herculean_audit.calcgraph.walk import run_calculations
+from herculean_audit.calcgraph.walk import numeric_groups, run_calculations
+from herculean_audit.eval.calculation_coverage import classify_skip
 from herculean_audit.xbrl.source import parse_source
 
 
@@ -85,6 +86,19 @@ def test_missing_or_cross_period_child_is_explicit_skip(balance_source):
     (check,) = run_calculations(filing)
     assert check.status == "skipped"
     assert check.reason.startswith("missing child")
+    assert classify_skip(filing, check, numeric_groups(filing)) == "missing_child"
+
+
+def test_coverage_identifies_a_more_specific_dimensional_child(balance_source):
+    filing = parse_source(balance_source)
+    filing.contexts["segment"] = replace(
+        filing.contexts["current"],
+        id="segment",
+        dimensions=(("segment", "{urn:example}Axis", "{urn:example}Member"),),
+    )
+    filing.facts = (*filing.facts[:2], replace(filing.facts[2], context_id="segment"))
+    (check,) = run_calculations(filing)
+    assert classify_skip(filing, check, numeric_groups(filing)) == "unsupported_dimension"
 
 
 def test_unresolved_locator_never_produces_partial_total(balance_source):
@@ -96,6 +110,7 @@ def test_unresolved_locator_never_produces_partial_total(balance_source):
     assert "Unresolved concept locator" in " ".join(filing.issues)
     (check,) = run_calculations(filing)
     assert check.status == "skipped"
+    assert classify_skip(filing, check, numeric_groups(filing)) == "unresolved_concept"
 
 
 def test_equivalent_context_ids_match_but_conflicting_duplicates_skip(balance_source):
@@ -108,13 +123,17 @@ def test_equivalent_context_ids_match_but_conflicting_duplicates_skip(balance_so
     (check,) = run_calculations(filing)
     assert check.status == "skipped"
     assert check.reason.startswith("unusable child")
+    assert classify_skip(filing, check, numeric_groups(filing)) == "conflicting_duplicate"
 
 
 def test_cycle_is_skipped(balance_source):
     filing = parse_source(balance_source)
     original = filing.relationships[0]
     filing.relationships += (replace(original, parent=original.child, child=original.parent),)
-    assert {c.reason for c in run_calculations(filing)} == {"cyclic calculation network"}
+    checks = run_calculations(filing)
+    assert {c.reason for c in checks} == {"cyclic calculation network"}
+    groups = numeric_groups(filing)
+    assert {classify_skip(filing, check, groups) for check in checks} == {"cyclic"}
 
 
 def test_deep_network_marks_only_the_actual_cycle(balance_source):
