@@ -8,6 +8,8 @@ Herculean checks the financial facts that software reads from SEC filings. It re
 
 NFiniTi’s FY 2023 filing reports **$17,507 used in operations**. The machine-readable calculation link weights the already negative net loss of **−$17,663** by **−1**. Add **$156** for accounts payable and the linkbase produces **+$17,819**.
 
+NFiniTi inc. was formerly American Oil and Gas Inc. Its FY 2023 10-K is filed under CIK `1544400` as `aoix_10k.htm` on EDGAR and stored as `10k-aoix-20231031` in the benchmark. [SEC filing and name history](https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/aoix_10k.htm)
+
 Herculean traced the **$35,326 gap** to those two inputs. A downstream system recomputing that subtotal would reverse the direction of cash flow. A fresh EDGAR import reproduced the finding and matched the benchmark bundle hash. [Original SEC filing](https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/aoix_10k.htm) · [Live import receipt](docs/measurements/edgar-nfiniti.json)
 
 [![The live NFiniTi audit comparing reported and recomputed operating cash flow, with weighted inputs and source lines](docs/benchmark-audit.png)](https://iferdous.github.io/Herculean/?case=10k-aoix-20231031)
