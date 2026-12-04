@@ -18,12 +18,21 @@ try {
   await desktop.keyboard.press("Tab");
   await desktop.getByRole("link", { name: "Skip to content" }).press("Enter");
   assert.equal(await desktop.evaluate(() => document.activeElement.id), "main-content");
+  await desktop.getByRole("heading", { name: "Operating cash flow changes sign" }).waitFor();
+  await desktop.getByText("−$17,507", { exact: true }).waitFor();
+  await desktop.getByText("+$17,819", { exact: true }).waitFor();
+  await desktop.getByText("$35,326", { exact: true }).waitFor();
+  await desktop.getByText("$1.50", { exact: true }).waitFor();
+
+  const sharedCase = new URL(baseUrl);
+  sharedCase.searchParams.set("case", "unknown-case");
+  await desktop.goto(sharedCase.href);
+  await desktop.getByRole("heading", { name: "Operating cash flow changes sign" }).waitFor();
+  sharedCase.searchParams.set("case", "sample-mismatch");
+  await desktop.goto(sharedCase.href);
+  await desktop.getByRole("heading", { name: "Synthetic mismatch" }).waitFor();
   if (staticDemo) {
-    await desktop.getByRole("heading", { name: "Operating cash flow changes sign" }).waitFor();
-    await desktop.getByText("−$17,507", { exact: true }).waitFor();
-    await desktop.getByText("+$17,819", { exact: true }).waitFor();
     assert.equal(await desktop.locator("#file").count(), 0);
-    await desktop.getByRole("radio", { name: /Synthetic mismatch/ }).check();
   } else {
     await desktop.getByRole("button", { name: "Run audit" }).waitFor();
     const response = desktop.waitForResponse((item) =>
@@ -76,7 +85,6 @@ try {
   await desktop.getByText("1.83 s", { exact: true }).waitFor();
   if (staticDemo) {
     assert.deepEqual(apiRequests, []);
-    const sharedCase = new URL(baseUrl);
     sharedCase.searchParams.set("case", "10k-aoix-20231031");
     await desktop.goto(sharedCase.href);
     await desktop.getByText("$35,326", { exact: true }).waitFor();
@@ -92,6 +100,9 @@ try {
   await mobile.goto(baseUrl);
   await mobile.getByRole("region", { name: "Audit results" }).waitFor();
   const picker = mobile.getByRole("combobox", { name: "Filing cases" });
+  assert.equal(await picker.inputValue(), "10k-aoix-20231031");
+  await picker.selectOption("replay-msft-2023");
+  await mobile.getByRole("heading", { name: "Microsoft · FY 2023" }).waitFor();
   await picker.selectOption("10k-aoix-20231031");
   await mobile.getByText("$35,326", { exact: true }).waitFor();
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390);

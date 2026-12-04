@@ -31,8 +31,7 @@ function currentPage(): Page {
 
 function currentSample(): string {
   const requested = new URLSearchParams(window.location.search).get("case");
-  return samples.find((sample) => sample.id === requested)?.id
-    ?? (staticDemo ? benchmarkCase.filing_id : "sample-mismatch");
+  return samples.find((sample) => sample.id === requested)?.id ?? benchmarkCase.filing_id;
 }
 
 export function App() {
