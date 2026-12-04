@@ -57,4 +57,4 @@ herculean-review data/herculean/auditing_env/XBRL/10* \
   --output data/review/herculean-queue.json
 ```
 
-The batch command returns exit code 1 because the replay has review and inconclusive decisions. The evaluation writes `data/eval/latest.json`, which the local API serves to the **Evaluation** tab. The saved snapshots in the frontend expose the published aggregate evidence without a login.
+The batch command returns exit code 1 because the replay has review and inconclusive decisions. The evaluation writes `data/eval/latest.json`, which the local API serves to the **Benchmarks** tab. The public site shows the saved aggregate evidence without a login.

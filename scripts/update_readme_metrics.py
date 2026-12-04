@@ -2,7 +2,6 @@
 
 import argparse
 import json
-from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,37 +14,22 @@ def _read(path: str):
 
 
 def _table() -> str:
-    parse = _read("docs/measurements/herculean-parser-m3.json")
     oracle = _read("docs/measurements/arelle-corpus.json")
     benchmark = _read("frontend/src/benchmark-data.json")
     labels = benchmark["family_results"]["DQC.US.0126"]
     exact_sums = benchmark["calculation_expected_sum_matches"]
-    cases = _read("frontend/src/use-cases.json")
-    outcomes = Counter(item["status"] for case in cases for item in case["observations"])
     controls = _read("docs/measurements/sec-balance-controls.json")
     latency = _read("docs/measurements/representative-api-m3.json")
     largest = max(latency["profiles"], key=lambda profile: profile["facts"])
     before = largest["before"]["cold_upload"]["p50_ms"] / 1000
     after = largest["after"]["cold_upload"]["p50_ms"] / 1000
-    queue = parse["review_queue"]
     sample_count = latency["requests_per_path_per_filing"]
     rows = (
         (
-            "Public disclosure replays",
-            f"**{outcomes['review']} discrepancies detected, "
-            f"{outcomes['matched']} controls matched**",
-            "Source-backed reconstructions for RTB unit, SEC example scale, and Apple period.",
-        ),
-        (
-            "Original SEC filings",
-            f"**{parse['parsed']} of {parse['filing_folders']} folders parsed**, "
-            f"{parse['facts']:,} facts",
-            f"The pinned snapshot includes {parse['legacy_xml_instances']} legacy XML instances.",
-        ),
-        (
-            "Independent fact comparison",
-            f"**{oracle['matched']:,} records matched Arelle**",
-            f"Exact tagged fact records across {oracle['exact_match_filings']} filing folders.",
+            "Fact extraction",
+            f"**{oracle['matched']:,} exact matches**",
+            f"Compared duplicate-preserving fact records with Arelle in "
+            f"{oracle['exact_match_filings']} filing folders.",
         ),
         (
             "DQC label recovery",
@@ -53,12 +37,6 @@ def _table() -> str:
             "reproduced the same child sum",
             f"{labels['calculation_skipped']} skipped and "
             f"{labels['no_matching_calculation']} lacked a matching calculation.",
-        ),
-        (
-            "Batch review",
-            f"**{queue['review']} review, {queue['inconclusive']} inconclusive, "
-            f"{queue['invalid']} invalid**",
-            "All downloaded folders in a pre-flagged cohort.",
         ),
         (
             "Known-good balance controls",
