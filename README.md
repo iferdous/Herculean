@@ -82,6 +82,8 @@ Run `python scripts/seed_demo.py --edgar` with the same SEC user agent to import
 
 [Local API documentation](http://127.0.0.1:8000/docs) · [Optional explanation provider](docs/paid-explainer.md)
 
+The [environment example](.env.example) lists the local settings. Export the settings you need before starting the API or running an EDGAR import.
+
 </details>
 
 <details>
@@ -110,6 +112,6 @@ python scripts/evaluate_snapshot.py
 
 </details>
 
-Engine version `0.1.0`. [Scope and known limits](docs/validation.md) · [Interview walkthrough](docs/recruiter-walkthrough.md)
+Engine version `0.1.0`. [Changelog](CHANGELOG.md) · [Scope and known limits](docs/validation.md) · [Interview walkthrough](docs/recruiter-walkthrough.md)
 
 Licensed under the [MIT License](LICENSE).
