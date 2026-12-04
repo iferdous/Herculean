@@ -4,7 +4,7 @@ Herculean Audit is a filing data-quality tool. It recomputes tagged financial to
 
 ## A 30-second demo
 
-1. Select **NFiniTi · FY 2023**. The filing reports **$17,507 used** in operations. The linkbase implies **$17,819 generated**, a **$35,326** discrepancy in the structured calculation.
+1. Open **NFiniTi · FY 2023** in the public demo. The filing reports **$17,507 used** in operations. The linkbase implies **$17,819 generated**, a **$35,326** discrepancy in the structured calculation. [Open the saved audit](https://iferdous.github.io/Herculean/?case=10k-aoix-20231031)
 2. Open the cash-flow calculation evidence. Show the **−1** weight on the already negative net loss, the two source lines, and the reporting period. A reviewer can use that trace to resolve the issue before publishing a recomputed figure.
 3. Open **Evaluation**. Explain that 81 of 110 known non-dimensional calculation labels reproduced the same sum. The scores measure recovery on a pre-flagged corpus. [Original SEC filing](https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/aoix_10k.htm) · [Benchmark scope](benchmark-replay.md)
 
@@ -29,7 +29,7 @@ The two cases use published balance-sheet values in small reconstructed fixtures
 
 - Built a Python XBRL parser and deterministic calculation engine that read **210,075 tagged facts from 157** filing bundles in the pinned Herculean snapshot. The engine reproduced the exact child sum for **81 of 110** known non-dimensional calculation labels. [Parser receipt](measurements/herculean-parser-m3.json) · [Label receipt](../frontend/src/benchmark-data.json)
 - Built a batch QA gate that writes versioned JSON findings with filing hashes, source lines, and signed contributions. Running it across **157 pre-flagged filing bundles** routed **120** to review and **37** to incomplete-coverage triage. [Review contract](review-queue.md) · [Queue receipt](measurements/herculean-parser-m3.json)
-- Implemented a DuckDB-backed FastAPI audit service with hash-based caching and a React evidence viewer. On an Apple M3, median local response time was **17.9 ms** for a new three-fact bundle and **5.5 ms** for its cached replay. [Timing receipt](measurements/synthetic-api-m3.json)
+- Cut median cold upload and audit time from **8.59 s to 1.83 s** for a **14,166-fact SEC filing** by batching DuckDB writes. Ten local request pairs per version verified that cached reports preserved the findings and calculation checks. [Timing receipt](measurements/representative-api-m3.json)
 
 Four decisions worth being able to explain in an interview
 

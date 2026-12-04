@@ -15,3 +15,11 @@
 - Use the full filing bundle SHA-256 for cache invalidation. Store monetary values as exact strings in DuckDB.
 - Allow an opt-in provider to choose a review focus and a verified evidence pointer. Keep all amounts, verdicts and explanations within deterministic templates.
 - Keep the CI workflow on a local branch while GitHub workflow-write access is unavailable.
+
+## Public preview
+
+- Push workflows over repository SSH and run the same Python and frontend checks on Linux and macOS. Linux also exercises live audit and upload through Chromium.
+- Publish saved evidence and the evaluation scoreboard on GitHub Pages. The public build needs no backend or credentials. Ad hoc filings stay in the user's local store.
+- Batch fact inserts inside the existing registration transaction. This reduces write overhead while preserving exact decimal strings, nullable fields, source lines, and accession identity.
+- Cross-check consolidated totals against the SEC Company Facts endpoint for one rule. Use paired mutations to verify the rule fires in each selected context.
+- Load pinned public taxonomy releases into Arelle offline. Treat a failed reference load as missing comparison coverage.

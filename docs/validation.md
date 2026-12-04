@@ -1,32 +1,48 @@
 # Validation and open gates
 
-The second preview includes the authorized full-folder run. See [the pinned corpus replay](benchmark-replay.md) for its data manifest, label matching method, exact case, and remaining coverage gaps. The table below distinguishes the independent preview checks from open validation.
+The preview includes the authorized 157-folder run, live EDGAR reproduction, and a public demo. [Pinned corpus replay](benchmark-replay.md) · [Public demo](https://iferdous.github.io/Herculean/)
 
-| Stage | Verified here | Open dependency |
+| Stage | Verified | Remaining scope |
 | --- | --- | --- |
-| 0 · Setup | Local Python environment, fixture inventory, budget reservations and public Git history | GitHub Actions workflow-write permission |
-| 1 · Parser | 157/157 folders parsed, 210,075 facts and local timing | Full independent oracle parity |
-| 2 · Rules | 81/110 calculation labels recovered with the same sum; 13/13 scoped sign labels recovered | Dimensional aggregation, wider sign coverage and negative controls |
-| 3 · Storage | Repeatable local store and complete 157-folder review queue | Terminal SEC archive access for fresh remote imports |
-| 4 · API | Structured errors, upload bounds, persistent cache and local timing harness | Representative filing latency and load |
-| 5 · Explanations | XML pointer checks, mocked selection, budget refusal and template fallback | Live paid provider run and a labelled explanation set |
-| 6 · Demo | Desktop and mobile browser checks, original NFiniTi filing and published corpus scoreboard | Hosted demo |
-| 7 · Preview | Documented operator workflow, verified preview and benchmark evidence | Multi-platform CI |
+| 0 · Setup | Local Python environment, budget reservations, and verified Linux and macOS jobs | — |
+| 1 · Parser | 157/157 folders parsed and 210,075 tagged fact records matched offline Arelle | Full taxonomy and XBRL conformance validation |
+| 2 · Rules | 81/110 calculation labels recovered with the same sum, 13/13 eligible sign labels, and eight scoped balance controls | Dimensional aggregation, wider sign coverage, and representative negative controls |
+| 3 · Storage | Live EDGAR import and replay of NFiniTi, date-preserving metadata, idempotent reimport, and 157-folder review queue | — |
+| 4 · API | Structured errors, upload bounds, persistent cache, and small-to-large real filing timings | Concurrent load and hosted backend measurements |
+| 5 · Explanations | XML pointer checks, mocked selection, budget refusal and template fallback | Live opt-in provider evaluation |
+| 6 · Demo | GitHub Pages, direct links to saved evidence, and desktop and mobile browser checks | Local API required for running new audits |
+| 7 · Preview | Verified release, documented operator workflow, and Linux and macOS CI | — |
 
 ## Local measurements
 
-On an Apple M3 with Python 3.13.7, **61 tests passed** and the XBRL, calculation, and rule modules had **88.52% line coverage** on `main`. The suite includes 256 generated filing bundles that vary signed weights, rounding precision, and missing children. The frontend production build and desktop and mobile browser smoke checks passed.
+On an Apple M3 with Python 3.13.7, **62 tests passed** and the XBRL, calculation, and rule modules had **88.52% line coverage**. The suite includes 256 generated filing bundles that vary signed weights, rounding precision, and missing children. The Linux and macOS CI matrix passed, along with Chromium runs against the local API and the published demo. [CI run](https://github.com/iferdous/Herculean/actions/runs/47232228126) · [Pages deployment](https://github.com/iferdous/Herculean/actions/runs/47232228090)
 
 A fresh GitHub clone of `v0.1.0-preview.2` installed through the README commands, reproduced the original and amended RTB decisions, and wrote the expected $4,000 finding to a batch queue. The source-backed fixtures run without Hugging Face credentials.
 
 Two full 157-folder queue runs with `PYTHONHASHSEED` set to `71` and `83` produced byte-identical JSON with the same input paths and rule catalog. Replaying the snapshot label scorer also reproduced the committed evaluation JSON byte for byte. [Evaluation receipt](../frontend/src/benchmark-data.json)
 
-| Synthetic API path | Runs | P50 | P95 |
-| --- | ---: | ---: | ---: |
-| New three-fact XBRL bundle | 30 | 17.912 ms | 22.322 ms |
-| Cached replay | 30 | 5.450 ms | 7.644 ms |
+Run `python scripts/update_readme_metrics.py` after refreshing the measurement receipts. GitHub Actions checks the table against those inputs.
 
-The harness measured end-to-end local TestClient requests with DuckDB persistence. The results describe the three-fact synthetic input and include no remote SEC download or model calls. [Machine-readable measurement](measurements/synthetic-api-m3.json)
+| Real filing | Facts | Cold p50 before | Cold p50 after | Cached p50 after |
+| --- | ---: | ---: | ---: | ---: |
+| NFiniTi FY 2023 | 178 | 126 ms | 41 ms | 6 ms |
+| Lumen FY 2023 | 946 | 626 ms | 180 ms | 13 ms |
+| American Electric Power FY 2021 | 14,166 | 8,592 ms | 1,831 ms | 118 ms |
+
+Profiling the largest filing pointed to individual DuckDB inserts. Fact registration now inserts bounded batches inside the same transaction and serializes a shared context once. Each latency profile uses ten sequential request pairs per version against initialized local stores. Uploads preserve the original bundle fingerprint, and cached results preserve the findings and calculation checks. [Timing receipts and workload hashes](measurements/representative-api-m3.json)
+
+```bash
+python scripts/benchmark_api.py --iterations 10 \
+  data/herculean/auditing_env/XBRL/10k-aoix-20231031 \
+  data/herculean/auditing_env/XBRL/10k-lumn-20231231 \
+  data/herculean/auditing_env/XBRL/10k-aep-20211231
+```
+
+## Balance identity controls
+
+For eight fixed annual reports, SEC Company Facts returned equal current-year USD amounts for `Assets` and `LiabilitiesAndStockholdersEquity`. Each original extracted instance confirmed those totals in one consolidated context. The rule stayed quiet on all eight observations and flagged all eight paired tests after a deliberate $10 million increase to the selected assets fact and its duplicates. Other rules and periods are outside this result. [Accession, context, and source receipts](measurements/sec-balance-controls.json) · [SEC Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+
+Run `python scripts/check_balance_controls.py` with `HERCULEAN_SEC_USER_AGENT` set to a project name and contact email.
 
 ## Interpretation
 

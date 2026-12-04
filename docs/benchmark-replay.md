@@ -16,16 +16,30 @@ The 29 unrecovered calculation labels break down into **28 skipped calculations 
 
 The FY 2023 cash-flow statement reports **$17,507 used** in operating activities. It displays a net loss of **$17,663** and an increase in accounts payable of **$156**. These displayed values add to **−$17,507**. The calculation linkbase gives the tagged net-loss value a weight of **−1**, so the machine recomputation is **(−17,663 × −1) + 156 = +17,819**. The engine flags a **$35,326** absolute gap against **$1.50** of combined rounding tolerance. The comparative year shows a second occurrence in the same role.
 
-A financial data team can inspect the flagged tag and its calculation link before publishing a derived cash-flow number. The review finding points to the tagged parent, reporting period, and two contributing facts. The saved case in the frontend carries the same trace. [Original 10-K, cash-flow statement](https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/aoix_10k.htm) · [Filing documents and calculation linkbase](https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/0001477932-24-000456-index.htm)
+A financial data team can inspect the flagged tag and its calculation link before publishing a derived cash-flow number. The review finding points to the tagged parent, reporting period, and two contributing facts. A fresh EDGAR import matched the benchmark bundle hash and recovered the same finding. Reimporting the accession reused the existing record. [Original 10-K](https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/aoix_10k.htm) · [Live import receipt](measurements/edgar-nfiniti.json) · [Public audit trace](https://iferdous.github.io/Herculean/?case=10k-aoix-20231031)
 
 ## Parser and pipeline evidence
 
 - Before adding legacy XML support, the loader accepted **155 of 157** folders. It now parses all **157** and reads **210,075** facts. On the Apple M3, median parsing time was **44.915 ms** and p95 was **160.120 ms**, after inputs were read into memory.
 - Across all available filing contexts, the engine emitted **11,061 passes, 569 failures, and 18,000 coverage skips**. These totals include periods and roles outside the DQC label replay.
 - The batch review queue recorded **120 review**, **37 inconclusive**, and **0 invalid** inputs. This is a flagged corpus. The queue demonstrates how to hold and investigate source evidence.
-- On six selected files the offline Arelle run agreed on **1,274 reference records** and returned no reference-only records. The engine emitted **8,987 additional records** relative to that offline reference. The offline comparison therefore leaves full-corpus parser parity unverified.
 
 [Parser and queue receipt](measurements/herculean-parser-m3.json) · [Label recovery receipt](../frontend/src/benchmark-data.json)
+
+## Compare tagged facts with Arelle
+
+All **210,075 fact records** from the **157 filing folders** matched Arelle after loading the relevant SEC and FASB taxonomies offline. The comparison preserves duplicates and uses expanded concept name, context and unit IDs, exact stripped text, and the nil flag. Reference load errors are reported separately. This check covers fact extraction. Calculation semantics and complete XBRL conformance require separate validation. [Comparison receipt](measurements/arelle-corpus.json) · [Pinned taxonomy URLs and hashes](../scripts/arelle-taxonomies.json)
+
+```bash
+python scripts/fetch_arelle_taxonomies.py
+taxonomy_packages=()
+for package in data/taxonomy-packages/srt-*.zip data/taxonomy-packages/us-gaap-*.zip; do
+  taxonomy_packages+=(--taxonomy-package "$package")
+done
+python scripts/compare_arelle.py --taxonomy-cache data/arelle-cache \
+  "${taxonomy_packages[@]}" data/herculean/auditing_env/XBRL/10* \
+  --strict --output data/eval/arelle-full.json
+```
 
 ## Reproduce locally
 
