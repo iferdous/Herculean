@@ -14,7 +14,13 @@
     },
     "DQC.US.0117": {
       "labels": 136,
-      "outside_scope": 136
+      "outside_scope_other_axis": 71,
+      "outside_scope": 71,
+      "in_scope": 65,
+      "calculation_skipped": 32,
+      "recovered": 16,
+      "expected_sum_matches": 16,
+      "no_matching_calculation": 17
     },
     "DQC.US.0126": {
       "labels": 110,
@@ -38,5 +44,19 @@
     "tolerance": "1.5",
     "role": "http://aoix.com/role/StatementsOfCashFlows",
     "line": 851
+  },
+  "dimensional_example": {
+    "filing": "10k-grst-20231231",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/792935/000190359624000279/0001903596-24-000279-index.htm",
+    "concept": "us-gaap:PreferredStockValue",
+    "period_start": null,
+    "period_end": "2022-12-31",
+    "unit": "USD",
+    "reported": "40000",
+    "expected": "400000",
+    "difference": "-360000",
+    "tolerance": "1.0",
+    "role": "http://grst/role/ConsolidatedBalanceSheets",
+    "line": 2519
   }
 }

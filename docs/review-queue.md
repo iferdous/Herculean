@@ -23,4 +23,6 @@ Exit `2` takes precedence when an input is invalid. Otherwise, exit `1` signals 
 
 Keep the input bundle, the returned SHA-256, and the `engine_version` and `rule_versions` fields together with the queue. A reviewer can use the filing folder and fact IDs to locate the flagged observation. For calculations, `calculation_exceptions` retains the parent and child values, contexts, weights, line locations, and intervals. Decimal values are strings so large amounts retain their exact precision.
 
+A stock-class discrepancy enters the existing `findings` list and routes the filing to `review`. Its message includes member XML lines. The queue summary and `calculation_exceptions` describe summation-linkbase checks. Separate stock-class skip counts are available in the benchmark evaluation. [Stock-class benchmark](benchmark-replay.md#what-the-engine-recovered)
+
 A filing with a wrong tag can still balance. For a selected item such as a note disclosure or a share count, supply its independent amount and unit to [the disclosure check](public-use-cases.md#reproduce). Keep original and amended submission IDs separate when replacing records downstream.

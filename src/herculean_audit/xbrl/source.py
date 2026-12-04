@@ -138,8 +138,15 @@ def parse_source(source: Source, filing_id: str | None = None) -> Filing:
     """Parse a source bundle and return issues alongside the available evidence."""
     contexts, units, facts, issues = parse_instance(source.instance)
     namespaces = {f.concept[1:].split("}", 1)[0] for f in facts if f.concept.startswith("{")}
-    relationships, labels, link_issues = parse_linkbases(
-        source.linkbases, source.schemas, namespaces
+    dimension_namespaces = {
+        qname[1:].split("}", 1)[0]
+        for context in contexts.values()
+        for _, axis, member in context.dimensions
+        for qname in (axis, member)
+        if qname.startswith("{")
+    }
+    relationships, labels, link_issues, definitions = parse_linkbases(
+        source.linkbases, source.schemas, namespaces, dimension_namespaces
     )
     if "cal" not in source.linkbases:
         issues.append("No calculation linkbase supplied")
@@ -151,4 +158,5 @@ def parse_source(source: Source, filing_id: str | None = None) -> Filing:
         tuple(relationships),
         labels,
         tuple(issues + link_issues),
+        definitions,
     )

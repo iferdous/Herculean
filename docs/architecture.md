@@ -19,6 +19,8 @@ A fact carries an expanded concept name, XML source line, report context, unit, 
 
 Calculation arcs stay in their own extended role and summation arcrole. The replay multiplies each child interval by the edge weight, adds the resulting intervals, and intersects the result with the parent interval. Usable duplicate observations contribute their shared interval. Any unresolved endpoint, conflicting value, or cyclic parent leaves an explicit coverage record. The preview uses round-to-nearest intervals and requires all modelled contributors. [Calculations 1.1](https://www.xbrl.org/Specification/calculation-1.1/REC-2023-02-22/calculation-1.1-REC-2023-02-22.html)
 
+The DQC 0117 stock-class preview uses local definition arcs, the statement role and the declared flat member list. It compares an undimensioned USD fact with same-period, same-entity member facts through the same interval arithmetic. Findings use the existing evidence fields and cite member XML lines. The calculation tree and its totals continue to report summation linkbase checks. The benchmark reports stock-class coverage separately. [Scope and measured outcomes](benchmark-replay.md#what-the-engine-recovered)
+
 ## Storage and invalidation
 
 DuckDB keeps accession-derived filing records, raw source documents, duplicate-preserving facts, versioned results, and append-only attempts. Monetary values persisted as decimal strings retain the input precision beyond DuckDB's fixed-scale decimal limits. The original and amended accession can coexist. Imports that present the same identity with different content fail explicitly.

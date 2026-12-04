@@ -8,9 +8,11 @@ The verified Hugging Face revision is [`16b87963c31c4ba02b60efd27efdcc824b8cee01
 | --- | ---: | ---: | ---: | --- |
 | DQC 0126, non-dimensional calculations | 110 | 110 | **81** | Match filing folder, tagged concept, non-dimensional reporting period, canonical USD unit, and exact reported value. All 81 reproduced the labelled child sum. |
 | DQC 0015, negative values | 116 | 13 | **13** | Published 2023 US-GAAP concept catalog, supported suffixes and units, undimensioned facts. |
-| DQC 0117, dimensional cross-check | 136 | 0 | — | Dimensional statement aggregation is outside current coverage. |
+| DQC 0117, stock-class preview | 136 | 65 | **16** | All 16 reproduced the labelled member sum. 32 skipped and 17 had no matching calculation. |
 
-The 29 unrecovered calculation labels break down into **28 skipped calculations and 1 missing matching calculation**. The DQC rules and Herculean’s calculation replay use different coverage policies. The test checks whether the engine found a failure on the same reported fact and whether it computed the same sum. It does not establish complete DQC rule parity or authority to amend the filing. All available folders carry at least one label, and the snapshot does not enumerate all valid checks. Consequently the run establishes label recovery without claiming precision or a false-positive rate. [XBRL US DQC 0126](https://xbrl.us/data-rule/dqc_0126/) · [XBRL US DQC 0117](https://xbrl.us/data-rule/dqc_0117/)
+The 29 unrecovered DQC 0126 labels break down into **28 skipped calculations and 1 missing matching calculation**. The test checks whether the engine found a failure on the same reported fact and whether it computed the same sum. All available folders carry at least one label, and the snapshot does not enumerate all valid checks. The run measures label recovery. [XBRL US DQC 0126](https://xbrl.us/data-rule/dqc_0126/)
+
+The DQC 0117 preview covers five USD concepts on the largest axis in the downloaded labels, `StatementClassOfStockAxis`. It requires one flat, locally defined stock-class axis on a primary statement and usable facts for every declared member in the same entity, period, and unit. It skips missing or conflicting member facts. Multi-axis tables, nested members, cross-role relationships, and the 71 labels from other axes are outside the preview. As an example, Ethema Health’s 2023 10-K carries comparative 2022 `PreferredStockValue` of **$40,000** on an undimensioned fact and **$400,000** on the declared Series B member. The comparison gives a reviewer the two tagged facts to inspect before aggregating preferred stock. [Original SEC filing](https://www.sec.gov/Archives/edgar/data/792935/000190359624000279/grst_10k.htm) · [Stock-class receipt](measurements/stock-class-preview.json) · [XBRL US DQC 0117](https://xbrl.us/data-rule/dqc_0117/)
 
 ## Follow the NFiniTi sign discrepancy
 
@@ -22,7 +24,7 @@ A financial data team can inspect the flagged tag and its calculation link befor
 
 - Before adding legacy XML support, the loader accepted **155 of 157** folders. It now parses all **157** and reads **210,075** facts. On the Apple M3, median parsing time was **44.915 ms** and p95 was **160.120 ms**, after inputs were read into memory.
 - Across all available filing contexts, the engine emitted **11,061 passes, 569 failures, and 18,000 coverage skips**. These totals include periods and roles outside the DQC label replay.
-- The batch review queue recorded **120 review**, **37 inconclusive**, **0 clear**, and **0 invalid** inputs in the pre-flagged corpus.
+- The pre-flagged batch recorded **122 review**, **35 inconclusive**, **0 clear**, and **0 invalid**. The stock-class preview moved two filings from inconclusive to review. The baseline was **120 review** and **37 inconclusive**. [Queue comparison](measurements/stock-class-preview.json)
 
 [Parser and queue receipt](measurements/herculean-parser-m3.json) · [Label recovery receipt](../frontend/src/benchmark-data.json)
 

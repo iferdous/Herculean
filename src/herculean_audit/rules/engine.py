@@ -7,12 +7,13 @@ from decimal import Decimal
 from herculean_audit.calcgraph.walk import CalcCheck, run_calculations
 from herculean_audit.xbrl.model import Filing
 
-from . import balance, calculations, dates
+from . import balance, calculations, dates, dimensional
 from .model import Finding
 from .sign import SignCatalog, sign_findings
 
 RULE_VERSIONS = {
     "CALC_SUM": calculations.VERSION,
+    dimensional.RULE_ID: dimensional.VERSION,
     **{rule: balance.VERSION for rule, _, _ in balance.IDENTITIES},
     **{f"DQC.US.0005.{suffix}": dates.VERSION for suffix in ("17", "48", "49")},
 }
@@ -36,11 +37,13 @@ class AuditReport:
     checks: tuple[CalcCheck, ...]
     findings: tuple[Finding, ...]
     issues: tuple[str, ...]
+    dimensional_checks: tuple[CalcCheck, ...] = ()
 
     def to_dict(self) -> dict:
         """Return the versioned response payload, preserving monetary precision."""
         statuses = Counter(check.status for check in self.checks)
         result = asdict(self)
+        del result["dimensional_checks"]
         result["summary"] = {status: statuses[status] for status in ("passed", "failed", "skipped")}
         for item, check in zip(result["checks"], self.checks, strict=True):
             item["tolerance"] = check.tolerance
@@ -60,10 +63,12 @@ def _json_values(value):
 def audit(filing: Filing, sign_catalog: SignCatalog | None = None) -> AuditReport:
     """Run the calculation replay and the supported US-GAAP checks."""
     checks = run_calculations(filing)
+    stock_classes = dimensional.dimensional_checks(filing)
     findings = [
         *calculations.calculation_findings(filing, checks),
         *balance.balance_findings(filing),
         *dates.date_findings(filing),
+        *dimensional.dimensional_findings(filing, stock_classes),
     ]
     if sign_catalog:
         findings.extend(sign_findings(filing, sign_catalog))
@@ -75,4 +80,5 @@ def audit(filing: Filing, sign_catalog: SignCatalog | None = None) -> AuditRepor
         checks,
         tuple(findings),
         filing.issues,
+        stock_classes,
     )

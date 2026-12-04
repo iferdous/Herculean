@@ -17,6 +17,7 @@ def _table() -> str:
     oracle = _read("docs/measurements/arelle-corpus.json")
     benchmark = _read("frontend/src/benchmark-data.json")
     labels = benchmark["family_results"]["DQC.US.0126"]
+    stock_classes = benchmark["family_results"]["DQC.US.0117"]
     exact_sums = benchmark["calculation_expected_sum_matches"]
     controls = _read("docs/measurements/sec-balance-controls.json")
     coverage = _read("docs/measurements/skip-reasons.json")
@@ -40,6 +41,13 @@ def _table() -> str:
             "reproduced the same child sum",
             f"{labels['calculation_skipped']} skipped and "
             f"{labels['no_matching_calculation']} lacked a matching calculation.",
+        ),
+        (
+            "Stock-class cross-check",
+            f"**{stock_classes['recovered']} of {stock_classes['in_scope']} stock-class labels** "
+            "reproduced the same member sum",
+            f"{stock_classes['labels']} dimensional labels in the pinned snapshot. "
+            "[Preview scope](docs/benchmark-replay.md#what-the-engine-recovered).",
         ),
         (
             "[Calculation coverage](docs/benchmark-replay.md#why-calculations-skip)",

@@ -2,10 +2,14 @@ from collections import Counter
 from dataclasses import replace
 from decimal import Decimal
 
+import pytest
+
 from herculean_audit.eval.matcher import AssertionKey, evaluate
 from herculean_audit.rules.balance import balance_findings
 from herculean_audit.rules.dates import date_findings
+from herculean_audit.rules.dimensional import AXIS, DIMENSIONS, RULE_ID
 from herculean_audit.rules.engine import audit
+from herculean_audit.xbrl.model import Relationship
 from herculean_audit.xbrl.source import parse_source
 
 
@@ -52,6 +56,73 @@ def test_shares_date_handles_excluded_forms_and_boundary(balance_source):
         filing.facts[2],
     )
     assert date_findings(filing) == []
+
+
+@pytest.mark.parametrize(
+    ("reported", "second_member", "status"),
+    [("30", "20", "passed"), ("35", "20", "failed"), ("35", None, "skipped")],
+)
+def test_flat_stock_class_check(balance_source, reported, second_member, status):
+    filing = parse_source(balance_source)
+    gaap = "{http://fasb.org/us-gaap/2023}"
+    extension = "{https://example.test/issuer}"
+    axis = gaap + AXIS
+    domain = gaap + "ClassOfStockDomain"
+    role = "https://example.test/role/BalanceSheets"
+    cube, lines = (extension + name for name in ("StatementTable", "StatementLineItems"))
+    first, second = (extension + name for name in ("ClassAMember", "ClassBMember"))
+    total = replace(
+        filing.facts[0], concept=gaap + "PreferredStockValue", value=Decimal(reported), decimals=0
+    )
+    context = filing.contexts[total.context_id]
+    for identifier, member in (("class-a", first), ("class-b", second)):
+        filing.contexts[identifier] = replace(
+            context, id=identifier, dimensions=(("segment", axis, member),)
+        )
+    filing.facts = (total, replace(total, context_id="class-a", value=Decimal("10"), line=101))
+    if second_member is not None:
+        filing.facts += (
+            replace(total, context_id="class-b", value=Decimal(second_member), line=102),
+        )
+    filing.role_definitions[role] = "001 - Statement - Consolidated Balance Sheets"
+    filing.relationships = tuple(
+        Relationship(
+            "def",
+            role,
+            DIMENSIONS + arcrole,
+            parent,
+            child,
+            Decimal(1),
+            None,
+            0,
+            False,
+            context_element="segment" if arcrole == "all" else None,
+        )
+        for arcrole, parent, child in (
+            ("all", lines, cube),
+            ("hypercube-dimension", cube, axis),
+            ("dimension-domain", axis, domain),
+            ("dimension-default", axis, domain),
+            ("domain-member", domain, first),
+            ("domain-member", domain, second),
+            ("domain-member", lines, total.concept),
+        )
+    )
+    report = audit(filing)
+    (check,) = report.dimensional_checks
+    assert check.status == status
+    assert "dimensional_checks" not in report.to_dict()
+    findings = [finding for finding in report.findings if finding.rule_id == RULE_ID]
+    if status == "failed":
+        (finding,) = findings
+        assert (finding.reported, finding.expected, finding.tolerance) == (35, 30, Decimal("1.5"))
+        assert finding.role == role
+        assert "ClassAMember (XML line 101)" in finding.message
+    else:
+        assert not findings
+    if status == "skipped":
+        assert check.reason == f"missing stock-class member {second}"
+        assert check.expected is None
 
 
 def test_duplicate_predictions_do_not_count_as_duplicate_matches():

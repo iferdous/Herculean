@@ -1,6 +1,6 @@
 """XBRL facts and relationship records retain the information needed to audit a result."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 
 
@@ -73,6 +73,9 @@ class Relationship:
     weight: Decimal | None
     priority: int
     prohibited: bool
+    target_role: str | None = None
+    context_element: str | None = None
+    usable: bool = True
 
 
 @dataclass
@@ -86,3 +89,4 @@ class Filing:
     relationships: tuple[Relationship, ...]
     labels: dict[str, str]
     issues: tuple[str, ...]
+    role_definitions: dict[str, str] = field(default_factory=dict)
