@@ -6,7 +6,10 @@ Herculean Audit is a filing data-quality tool. It recomputes tagged financial to
 
 1. The public demo and the local workspace open on **NFiniTi · FY 2023**. The filing reports **$17,507 used** in operations. The linkbase implies **$17,819 generated**, a **$35,326** discrepancy in the structured calculation. [Open the saved audit](https://iferdous.github.io/Herculean/)
 2. In **Trace the calculation**, point to the **−1** weight on the already negative net loss, the two source lines, and the reporting period. A reviewer can use that trace before publishing a recomputed figure.
-3. Open **Benchmarks**. The parser matched 210,075 Arelle fact records, and 81 of 110 known non-dimensional calculation labels reproduced the same sum. The separate receipts show what each test established. [Original SEC filing](https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/aoix_10k.htm) · [Benchmark scope](benchmark-replay.md)
+3. To show the original tag, run the imported NFiniTi filing in the local workspace and open **Full finding details → Show XML excerpt**. The excerpt highlights line 851 and the signed reported value. [Local setup](../README.md#try-it-yourself) · [Original SEC filing](https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/aoix_10k.htm)
+4. Open **Benchmarks**. The parser matched 210,075 Arelle fact records, and 81 of 110 known non-dimensional calculation labels reproduced the same sum. The separate receipts show what each test established. [Benchmark scope](benchmark-replay.md)
+
+[Watch the recorded walkthrough](demo-nfiniti.mp4)
 
 ## What this changes in a real workflow
 
