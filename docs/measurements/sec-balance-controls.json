@@ -1,0 +1,151 @@
+{
+  "rule": "DQC.US.0004.16",
+  "scope": "one consolidated, current-year USD balance identity per accession",
+  "mutated_assets_delta_usd": "10000000",
+  "unchanged_passed": 8,
+  "mutations_detected": 8,
+  "cases": [
+    {
+      "ticker": "AAPL",
+      "period_end": "2023-09-30",
+      "accession": "0000320193-23-000106",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+      "company_facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+      "bundle_sha256": "debe553045a97578a9f356cca8db6f45890cde180211b9def224c02141835b93",
+      "published_total_usd": "352583000000",
+      "assets_lines": [
+        2691
+      ],
+      "combined_lines": [
+        2747
+      ],
+      "unchanged_flag_count": 0,
+      "mutated_matching_flag_count": 1
+    },
+    {
+      "ticker": "MSFT",
+      "period_end": "2023-06-30",
+      "accession": "0000950170-23-035122",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+      "company_facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+      "bundle_sha256": "411565c524fed42aecd820187ea4e9d9b4e9e2108a87b56034d46701194bf9de",
+      "published_total_usd": "411976000000",
+      "assets_lines": [
+        6318
+      ],
+      "combined_lines": [
+        6528
+      ],
+      "unchanged_flag_count": 0,
+      "mutated_matching_flag_count": 1
+    },
+    {
+      "ticker": "JPM",
+      "period_end": "2023-12-31",
+      "accession": "0000019617-24-000225",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/19617/000001961724000225/jpm-20231231.htm",
+      "company_facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json",
+      "bundle_sha256": "fd79499434f32bfd43c75ed78cc61716aa7d37fa49cb7168cb89e6b87d768490",
+      "published_total_usd": "3875393000000",
+      "assets_lines": [
+        27828,
+        38141,
+        38546
+      ],
+      "combined_lines": [
+        27944
+      ],
+      "unchanged_flag_count": 0,
+      "mutated_matching_flag_count": 1
+    },
+    {
+      "ticker": "F",
+      "period_end": "2023-12-31",
+      "accession": "0000037996-24-000009",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/37996/000003799624000009/f-20231231.htm",
+      "company_facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000037996.json",
+      "bundle_sha256": "062c15186e3a8b02469d04cf963f44bc9db2bfabc951b8077b9fbfd5f7c31221",
+      "published_total_usd": "273310000000",
+      "assets_lines": [
+        14933,
+        18803
+      ],
+      "combined_lines": [
+        14987
+      ],
+      "unchanged_flag_count": 0,
+      "mutated_matching_flag_count": 1
+    },
+    {
+      "ticker": "DAL",
+      "period_end": "2023-12-31",
+      "accession": "0000027904-24-000003",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/27904/000002790424000003/dal-20231231.htm",
+      "company_facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000027904.json",
+      "bundle_sha256": "2f25183277835bcce61356d5788c637115ae6f8dbe02344dbba343c6c6d33115",
+      "published_total_usd": "73644000000",
+      "assets_lines": [
+        5659,
+        7684
+      ],
+      "combined_lines": [
+        5723
+      ],
+      "unchanged_flag_count": 0,
+      "mutated_matching_flag_count": 1
+    },
+    {
+      "ticker": "WMT",
+      "period_end": "2023-01-31",
+      "accession": "0000104169-23-000020",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416923000020/wmt-20230131.htm",
+      "company_facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
+      "bundle_sha256": "5d5877248178bc0796264e727671d693ef60e6df4c58c748d356d6734d381d0f",
+      "published_total_usd": "243197000000",
+      "assets_lines": [
+        5551,
+        10841
+      ],
+      "combined_lines": [
+        5771
+      ],
+      "unchanged_flag_count": 0,
+      "mutated_matching_flag_count": 1
+    },
+    {
+      "ticker": "GOOGL",
+      "period_end": "2023-12-31",
+      "accession": "0001652044-24-000022",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm",
+      "company_facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
+      "bundle_sha256": "3b5bbf7077c6bea7b9cc5a0734a6342420e784f9a4eb9ce51cb630ff258aafa9",
+      "published_total_usd": "402392000000",
+      "assets_lines": [
+        4363
+      ],
+      "combined_lines": [
+        4477
+      ],
+      "unchanged_flag_count": 0,
+      "mutated_matching_flag_count": 1
+    },
+    {
+      "ticker": "COST",
+      "period_end": "2023-09-03",
+      "accession": "0000909832-23-000042",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/909832/000090983223000042/cost-20230903.htm",
+      "company_facts_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json",
+      "bundle_sha256": "d49c6a0df1140c8459a6f2a3bc43bc1aad62628231686f8f2d824e9b913c0dd8",
+      "published_total_usd": "68994000000",
+      "assets_lines": [
+        2014,
+        2982
+      ],
+      "combined_lines": [
+        2076
+      ],
+      "unchanged_flag_count": 0,
+      "mutated_matching_flag_count": 1
+    }
+  ]
+}
