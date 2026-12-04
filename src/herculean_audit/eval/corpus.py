@@ -1,4 +1,8 @@
-"""Score a locally authorized corpus with an explicit, reviewable column mapping."""
+"""Legacy generic scorer for complete truth sets.
+
+The canonical Herculean label replay and public benchmark use snapshot.py.
+See docs/benchmark-replay.md for the measured scope and reproduction steps.
+"""
 
 import csv
 from collections import Counter

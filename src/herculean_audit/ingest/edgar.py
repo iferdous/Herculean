@@ -145,7 +145,11 @@ class EdgarClient:
         }
         instance_name = f"{prefix}_htm.xml"
         if instance_name not in names:
-            raise EdgarError("No extracted instance exists in the archive manifest")
+            examples = ", ".join(sorted(names)[:5]) or "no usable filenames"
+            raise EdgarError(
+                f"Expected extracted instance {instance_name} for {accession}. "
+                f"First manifest filenames: {examples}"
+            )
         instance = self._get(f"{archive}/{instance_name}")
         schemas = {
             name: self._get(f"{archive}/{name}") for name in sorted(names) if name.endswith(".xsd")

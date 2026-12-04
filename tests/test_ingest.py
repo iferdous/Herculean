@@ -87,3 +87,27 @@ def test_transient_failure_uses_retry_after():
         client = EdgarClient(ABOUT, transport, pacer=RequestPacer(interval=0), wait=waits.append)
         assert client.company_facts("1") == {}
     assert waits == [2]
+
+
+def test_missing_instance_names_expected_file_and_limited_manifest(monkeypatch):
+    def handler(request):
+        assert request.url.path.endswith("/index.json")
+        names = ["data.xsd", "report.htm", "alternate_htm.xml", "z.zip", "a.xml", "b.xml"]
+        return httpx.Response(200, json={"directory": {"item": [{"name": n} for n in names]}})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as transport:
+        client = EdgarClient(ABOUT, transport, pacer=RequestPacer(interval=0))
+        monkeypatch.setattr(
+            client,
+            "_filing_row",
+            lambda *_: (
+                None,
+                {"accessionNumber": "0000000001-23-000001", "primaryDocument": "report.htm"},
+            ),
+        )
+        with pytest.raises(EdgarError) as caught:
+            client.fetch_filing("1", "10-K", "2023-09-30")
+    assert str(caught.value) == (
+        "Expected extracted instance report_htm.xml for 0000000001-23-000001. "
+        "First manifest filenames: a.xml, alternate_htm.xml, b.xml, data.xsd, report.htm"
+    )
