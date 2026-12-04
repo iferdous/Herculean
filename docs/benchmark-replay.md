@@ -22,9 +22,19 @@ A financial data team can inspect the flagged tag and its calculation link befor
 
 - Before adding legacy XML support, the loader accepted **155 of 157** folders. It now parses all **157** and reads **210,075** facts. On the Apple M3, median parsing time was **44.915 ms** and p95 was **160.120 ms**, after inputs were read into memory.
 - Across all available filing contexts, the engine emitted **11,061 passes, 569 failures, and 18,000 coverage skips**. These totals include periods and roles outside the DQC label replay.
-- The batch review queue recorded **120 review**, **37 inconclusive**, and **0 invalid** inputs. This is a flagged corpus. The queue demonstrates how to hold and investigate source evidence.
+- The batch review queue recorded **120 review**, **37 inconclusive**, **0 clear**, and **0 invalid** inputs in the pre-flagged corpus.
 
 [Parser and queue receipt](measurements/herculean-parser-m3.json) · [Label recovery receipt](../frontend/src/benchmark-data.json)
+
+## Do real filings pass the queue?
+
+The queue found **1,891 passing calculations** in nine of 10 separately selected EDGAR annual filings. The tenth produced no calculation checks. All 10 had coverage issues and zero findings, yielding **0 clear**, **0 review**, **10 inconclusive**, and **0 invalid**. Every accession was checked against the pinned benchmark’s 158 labelled accessions before the queue ran. The `clear` regression fixture verifies full clearance when checks pass and coverage is complete. This fixed EDGAR sample describes queue outcomes and leaves accuracy unmeasured. [EDGAR accession and coverage receipt](measurements/edgar-queue-sample.json) · [Clear-case regression](../tests/test_review_queue.py)
+
+To reproduce, set `HERCULEAN_SEC_USER_AGENT` to your project name and contact email. Keep the pinned benchmark label CSV available for accession exclusion and use the rule catalog from the main replay below.
+
+```bash
+python scripts/evaluate_edgar_queue.py --output data/eval/edgar-queue-sample.json
+```
 
 ## Compare tagged facts with Arelle
 

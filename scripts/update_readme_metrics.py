@@ -19,6 +19,8 @@ def _table() -> str:
     labels = benchmark["family_results"]["DQC.US.0126"]
     exact_sums = benchmark["calculation_expected_sum_matches"]
     controls = _read("docs/measurements/sec-balance-controls.json")
+    edgar = _read("docs/measurements/edgar-queue-sample.json")
+    queue = edgar["counts"]
     latency = _read("docs/measurements/representative-api-m3.json")
     largest = max(latency["profiles"], key=lambda profile: profile["facts"])
     before = largest["before"]["cold_upload"]["p50_ms"] / 1000
@@ -43,6 +45,12 @@ def _table() -> str:
             f"**{controls['unchanged_passed']} passed, "
             f"{controls['mutations_detected']} paired discrepancies detected**",
             "One consolidated year-end identity per filing, checked against SEC Company Facts.",
+        ),
+        (
+            "EDGAR outside the benchmark",
+            f"**{queue['clear']} clear, {queue['review']} review, "
+            f"{queue['inconclusive']} inconclusive**",
+            f"{edgar['sample_size']} fixed 10-Ks. {queue['invalid']} invalid.",
         ),
         (
             "Local API timing",

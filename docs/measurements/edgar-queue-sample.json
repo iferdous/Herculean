@@ -1,0 +1,193 @@
+{
+  "sample_size": 10,
+  "selection": "Fixed annual EDGAR filings outside the pinned Herculean accession list",
+  "cohort_accessions_checked": 158,
+  "rule_versions": {
+    "CALC_SUM": "1.0.0",
+    "DQC.US.0004.16": "dqc-v31.0.6-2023-preview.1",
+    "DQC.US.0004.9280": "dqc-v31.0.6-2023-preview.1",
+    "DQC.US.0004.9281": "dqc-v31.0.6-2023-preview.1",
+    "DQC.US.0005.17": "dqc-v31.0.6-2023-preview.1",
+    "DQC.US.0005.48": "dqc-v31.0.6-2023-preview.1",
+    "DQC.US.0005.49": "dqc-v31.0.6-2023-preview.1",
+    "DQC.US.0015": "dqc-v31.0.6-2023-undimensioned-preview.1:7a9aedd9aee8dc749f8910f1d6bb6bd599c7b048b544d6cc22eae1e9ce923587"
+  },
+  "counts": {
+    "clear": 0,
+    "review": 0,
+    "inconclusive": 10,
+    "invalid": 0
+  },
+  "filings": [
+    {
+      "accession": "0000019617-25-000270",
+      "ticker": "JPM",
+      "cik": "0000019617",
+      "form": "10-K",
+      "period": "2024-12-31",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/jpm-20241231.htm",
+      "filing_hash": "05dc1b0af1739d2d0c0b01bb905491b9db30c16493e942a59af9d3ad44435d2f",
+      "status": "inconclusive",
+      "finding_count": 0,
+      "calculation_checks": {
+        "passed": 783,
+        "failed": 0,
+        "skipped": 1730
+      },
+      "coverage_issue_count": 149
+    },
+    {
+      "accession": "0000027904-25-000004",
+      "ticker": "DAL",
+      "cik": "0000027904",
+      "form": "10-K",
+      "period": "2024-12-31",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/27904/000002790425000004/dal-20241231.htm",
+      "filing_hash": "6e4f810a7be42d12585995d2cd539f1d123340771388d57673c15b46b3a60573",
+      "status": "inconclusive",
+      "finding_count": 0,
+      "calculation_checks": {
+        "passed": 97,
+        "failed": 0,
+        "skipped": 89
+      },
+      "coverage_issue_count": 360
+    },
+    {
+      "accession": "0000037996-25-000013",
+      "ticker": "F",
+      "cik": "0000037996",
+      "form": "10-K",
+      "period": "2024-12-31",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/37996/000003799625000013/f-20241231.htm",
+      "filing_hash": "1f9d103308fea58d2ac080ab3b61902d06e8c2a8b8f21014fa25c71818a2e025",
+      "status": "inconclusive",
+      "finding_count": 0,
+      "calculation_checks": {
+        "passed": 193,
+        "failed": 0,
+        "skipped": 115
+      },
+      "coverage_issue_count": 64
+    },
+    {
+      "accession": "0000104169-25-000021",
+      "ticker": "WMT",
+      "cik": "0000104169",
+      "form": "10-K",
+      "period": "2025-01-31",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416925000021/wmt-20250131.htm",
+      "filing_hash": "07729b3f7ec3100215cfbd3498f21dcba13ba489e31ce4aac7712a928acbd1d8",
+      "status": "inconclusive",
+      "finding_count": 0,
+      "calculation_checks": {
+        "passed": 104,
+        "failed": 0,
+        "skipped": 78
+      },
+      "coverage_issue_count": 24
+    },
+    {
+      "accession": "0000320193-25-000079",
+      "ticker": "AAPL",
+      "cik": "0000320193",
+      "form": "10-K",
+      "period": "2025-09-27",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+      "filing_hash": "4f781bdb8505c3f5627d0528069c6fcf48e2152910ede9bcb044685cdeb1705a",
+      "status": "inconclusive",
+      "finding_count": 0,
+      "calculation_checks": {
+        "passed": 168,
+        "failed": 0,
+        "skipped": 75
+      },
+      "coverage_issue_count": 174
+    },
+    {
+      "accession": "0000909832-25-000101",
+      "ticker": "COST",
+      "cik": "0000909832",
+      "form": "10-K",
+      "period": "2025-08-31",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/909832/000090983225000101/cost-20250831.htm",
+      "filing_hash": "64a9f6a1885954ce522aec27898c8494e1fb756d55e47b9c3d09d9b1c09e7e56",
+      "status": "inconclusive",
+      "finding_count": 0,
+      "calculation_checks": {
+        "passed": 80,
+        "failed": 0,
+        "skipped": 36
+      },
+      "coverage_issue_count": 86
+    },
+    {
+      "accession": "0000950170-25-100235",
+      "ticker": "MSFT",
+      "cik": "0000789019",
+      "form": "10-K",
+      "period": "2025-06-30",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+      "filing_hash": "50daa0fb3178f376bd898ef3dd74c8e743f5dfb32f0f9089f2004e34d6cff696",
+      "status": "inconclusive",
+      "finding_count": 0,
+      "calculation_checks": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "coverage_issue_count": 1
+    },
+    {
+      "accession": "0001045810-25-000023",
+      "ticker": "NVDA",
+      "cik": "0001045810",
+      "form": "10-K",
+      "period": "2025-01-26",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+      "filing_hash": "f68d60e7ad85a9821773303d347ca6dc6aa7a8da007aff54d362a5d15eeb146e",
+      "status": "inconclusive",
+      "finding_count": 0,
+      "calculation_checks": {
+        "passed": 159,
+        "failed": 0,
+        "skipped": 110
+      },
+      "coverage_issue_count": 37
+    },
+    {
+      "accession": "0001403161-25-000089",
+      "ticker": "V",
+      "cik": "0001403161",
+      "form": "10-K",
+      "period": "2025-09-30",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316125000089/v-20250930.htm",
+      "filing_hash": "68c683b118a141c3714b55c6cfaad4c490691a765aa88b03557802571c0df364",
+      "status": "inconclusive",
+      "finding_count": 0,
+      "calculation_checks": {
+        "passed": 106,
+        "failed": 0,
+        "skipped": 106
+      },
+      "coverage_issue_count": 21
+    },
+    {
+      "accession": "0001652044-25-000014",
+      "ticker": "GOOGL",
+      "cik": "0001652044",
+      "form": "10-K",
+      "period": "2024-12-31",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/goog-20241231.htm",
+      "filing_hash": "ab122404171f6ea129c2347027e54b14e931c3ca4faf594e34caada815572c50",
+      "status": "inconclusive",
+      "finding_count": 0,
+      "calculation_checks": {
+        "passed": 201,
+        "failed": 0,
+        "skipped": 140
+      },
+      "coverage_issue_count": 9
+    }
+  ]
+}

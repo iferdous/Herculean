@@ -21,11 +21,14 @@ Herculean traced the **$35,326 gap** to those two inputs. A downstream system re
 | Fact extraction | **210,075 exact matches** | Compared duplicate-preserving fact records with Arelle in 157 filing folders. |
 | DQC label recovery | **81 of 110 calculation labels** reproduced the same child sum | 28 skipped and 1 lacked a matching calculation. |
 | Known-good balance controls | **8 passed, 8 paired discrepancies detected** | One consolidated year-end identity per filing, checked against SEC Company Facts. |
+| EDGAR outside the benchmark | **0 clear, 0 review, 10 inconclusive** | 10 fixed 10-Ks. 0 invalid. |
 | Local API timing | **8.59 s → 1.83 s** cold upload p50 | 14,166-fact filing, 10 samples per path and version on an Apple M3. |
 
 <!-- measurement-table:end -->
 
 The label benchmark measures recovery on a pre-flagged cohort. The pinned download supplied **362 assertions**. The dataset card lists **4,959**. Benchmark-wide precision and false-positive rates remain unmeasured. [Pinned corpus and misses](docs/benchmark-replay.md) · [Receipts and reproduction](docs/validation.md) · [CI](https://github.com/iferdous/Herculean/actions/workflows/ci.yml)
+
+Individual checks pass on real filings. The 10 EDGAR filings outside the benchmark produced **1,891 passing calculations** and zero findings. All 10 stayed **inconclusive** because coverage was incomplete. The pre-flagged cohort yielded **120 review** and **37 inconclusive**, with zero clear or invalid. The queue’s `clear` path is verified on a controlled fixture. [EDGAR receipt](docs/measurements/edgar-queue-sample.json) · [Clear-case regression](tests/test_review_queue.py)
 
 ## Run a batch review
 
