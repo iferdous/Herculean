@@ -40,16 +40,33 @@ export function App() {
   const [report, setReport] = useState<Report>(() => snapshots[currentSample()]);
   const [filings, setFilings] = useState<Filing[]>([]);
   const [paid, setPaid] = useState(false);
-  const [connected, setConnected] = useState(false);
+  const [connected, setConnected] = useState<boolean | null>(staticDemo ? false : null);
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (staticDemo) return;
-    getFilings().then(({ items }) => { setFilings(items); setConnected(true); }).catch(() => {});
-    getEvaluation().then(setEvaluation).catch(() => {});
-    getHealth().then((status) => setPaid(status.paid_explainer_enabled)).catch(() => {});
+    let active = true;
+    const endpoints = ["/filings", "/eval", "/health"];
+    void Promise.allSettled([getFilings(), getEvaluation(), getHealth()]).then((results) => {
+      if (!active) return;
+      for (const [index, result] of results.entries()) {
+        if (result.status === "rejected") {
+          console.error(`Audit API ${endpoints[index]} request failed`, result.reason);
+        }
+      }
+      const [filingList, benchmark, health] = results;
+      if (filingList.status === "fulfilled" && benchmark.status === "fulfilled" && health.status === "fulfilled") {
+        setFilings(filingList.value.items);
+        setEvaluation(benchmark.value);
+        setPaid(health.value.paid_explainer_enabled);
+        setConnected(true);
+      } else {
+        setConnected(false);
+      }
+    });
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -129,7 +146,12 @@ export function App() {
               <a key={item} href={routes[item]} aria-current={item === page ? "page" : undefined}>{item}</a>
             ))}
           </nav>
-          <a className="project-link" href={repo}>GitHub<span className="outbound" aria-hidden="true" /></a>
+          <div className="masthead-actions">
+            <span role="status" className="connection-status" data-connected={connected === true}>
+              {connected === null ? "Checking live API…" : connected ? "Live API: connected" : "Saved demo only"}
+            </span>
+            <a className="project-link" href={repo}>GitHub<span className="outbound" aria-hidden="true" /></a>
+          </div>
         </div>
       </header>
       <main id="main-content" tabIndex={-1}>
@@ -173,7 +195,7 @@ export function App() {
                       if (file) void run(file);
                     }} />
                   <small>{connected ? "Extracted XML or flat ZIP. Uploads stay in the local store."
-                    : "Start the local API to run uploads."}</small>
+                    : connected === null ? "Checking the local API…" : "Start the local API and reload to run uploads."}</small>
                 </div>}
                 {staticDemo && <a className="setup-link" href={`${repo}#run-a-batch-review`}>Audit your own filing<span className="outbound" aria-hidden="true" /></a>}
                 <div aria-live="polite">{busy && <p className="provenance">Reading facts and running checks.</p>}</div>
@@ -193,7 +215,7 @@ export function App() {
           </>
         )}
         {page === "Use cases" && <UseCases />}
-        {page === "Benchmarks" && <Scoreboard evaluation={evaluation} />}
+        {page === "Benchmarks" && <Scoreboard evaluation={evaluation} connected={connected} />}
         {page === "About" && (
           <section className="document-panel">
             <h1>About the audit</h1>
@@ -210,7 +232,11 @@ export function App() {
             </ul>
           </section>
         )}
-        <footer><span>Herculean Audit</span><a href={`${repo}/blob/main/docs/validation.md`}>Method and limits</a></footer>
+        <footer>
+          <span>Herculean Audit</span>
+          <a className="footer-project-link" href={repo}>GitHub<span className="outbound" aria-hidden="true" /></a>
+          <a href={`${repo}/blob/main/docs/validation.md`}>Method and limits</a>
+        </footer>
       </main>
     </div>
   );

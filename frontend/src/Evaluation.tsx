@@ -28,7 +28,7 @@ function FilingLatency() {
   );
 }
 
-function SnapshotResults({ data }: { data: SnapshotEvaluation }) {
+function SnapshotResults({ data, fallback }: { data: SnapshotEvaluation; fallback: string | null }) {
   const labels: Record<string, string> = {
     "DQC.US.0015": "Negative values",
     "DQC.US.0117": "Dimensional cross-check",
@@ -40,6 +40,7 @@ function SnapshotResults({ data }: { data: SnapshotEvaluation }) {
     <section className="document-panel">
       <h1>Benchmarks</h1>
       <p className="intro">Exact fact extraction, recovery of known discrepancies, and the cost of auditing a new filing.</p>
+      {fallback && <p className="snapshot-note">{fallback}</p>}
       <div className="benchmark-overview">
         <div>
           <h2>Fact extraction</h2>
@@ -88,10 +89,14 @@ function SnapshotResults({ data }: { data: SnapshotEvaluation }) {
   );
 }
 
-export function Scoreboard({ evaluation }: { evaluation: Evaluation | null }) {
+export function Scoreboard({ evaluation, connected }: { evaluation: Evaluation | null; connected: boolean | null }) {
   const result = evaluation?.results;
   if (!result || "family_results" in result) {
-    return <SnapshotResults data={result ?? savedBenchmark as SnapshotEvaluation} />;
+    const fallback = result ? null : connected === false
+      ? "Showing saved evaluation snapshot — live API not connected."
+      : connected === null ? "Showing saved evaluation snapshot while checking the live API."
+      : "Showing saved evaluation snapshot. The connected API has no evaluation results yet.";
+    return <SnapshotResults data={result ?? savedBenchmark as SnapshotEvaluation} fallback={fallback} />;
   }
   return (
     <section className="document-panel">

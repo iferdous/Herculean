@@ -6,6 +6,8 @@ import { chromium } from "playwright";
 const baseUrl = process.env.HERCULEAN_DEMO_URL ?? "http://127.0.0.1:5173/";
 const staticDemo = process.env.HERCULEAN_DEMO_MODE === "static";
 const screenshots = process.env.HERCULEAN_SCREENSHOTS;
+const connection = staticDemo ? "Saved demo only" : "Live API: connected";
+const savedNote = "Showing saved evaluation snapshot — live API not connected.";
 const browser = await chromium.launch({ channel: process.env.HERCULEAN_BROWSER ?? "chrome" });
 try {
   const desktop = await browser.newPage({ viewport: { width: 1420, height: 960 } });
@@ -14,6 +16,7 @@ try {
     if (new URL(request.url()).pathname.startsWith("/api/")) apiRequests.push(request.url());
   });
   await desktop.goto(baseUrl);
+  await desktop.getByRole("status").getByText(connection, { exact: true }).waitFor();
   await desktop.getByRole("region", { name: "Audit results" }).waitFor();
   await desktop.keyboard.press("Tab");
   await desktop.getByRole("link", { name: "Skip to content" }).press("Enter");
@@ -84,6 +87,7 @@ try {
   await desktop.getByText("210,075", { exact: true }).waitFor();
   await desktop.getByText("1.83 s", { exact: true }).waitFor();
   if (staticDemo) {
+    await desktop.getByText(savedNote, { exact: true }).waitFor();
     assert.deepEqual(apiRequests, []);
     sharedCase.searchParams.set("case", "10k-aoix-20231031");
     await desktop.goto(sharedCase.href);
@@ -94,10 +98,36 @@ try {
       name: "invalid.xml", mimeType: "application/xml", buffer: Buffer.from("<invalid"),
     });
     await desktop.getByRole("alert").getByText(/Invalid XML/).waitFor();
+
+    const degraded = await browser.newPage({ viewport: { width: 320, height: 720 }, isMobile: true });
+    const failures = [];
+    degraded.on("console", (message) => {
+      if (message.type() === "error" && message.text().startsWith("Audit API")) {
+        failures.push(message.text());
+      }
+    });
+    await degraded.route("**/api/eval", (route) => route.abort());
+    await degraded.goto(new URL("#evaluation", baseUrl).href);
+    await degraded.getByRole("status").getByText("Saved demo only", { exact: true }).waitFor();
+    await degraded.getByText(savedNote, { exact: true }).waitFor();
+    assert.equal(await degraded.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.equal(await degraded.locator(".masthead nav").evaluate((nav) =>
+      new Set([...nav.children].map((link) => link.getBoundingClientRect().y)).size), 1);
+    assert.equal(failures.length, 1);
+    assert.match(failures[0], /Audit API \/eval request failed/);
+    await degraded.unroute("**/api/eval");
+    await degraded.route("**/api/**", (route) => route.abort());
+    await degraded.reload();
+    await degraded.getByText(savedNote, { exact: true }).waitFor();
+    assert.equal(failures.length, 4);
+    if (screenshots) {
+      await degraded.screenshot({ path: join(screenshots, "benchmarks-api-down.png") });
+    }
   }
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
   await mobile.goto(baseUrl);
+  await mobile.getByRole("status").getByText(connection, { exact: true }).waitFor();
   await mobile.getByRole("region", { name: "Audit results" }).waitFor();
   const picker = mobile.getByRole("combobox", { name: "Filing cases" });
   assert.equal(await picker.inputValue(), "10k-aoix-20231031");
@@ -115,7 +145,7 @@ try {
   if (screenshots) {
     await mobile.screenshot({ path: join(screenshots, "use-cases-mobile.png"), fullPage: true });
   }
-  console.log("Desktop and mobile smoke checks passed, including the public-source replays.");
+  console.log(`Desktop and mobile smoke checks passed (${connection}), including the public-source replays.`);
 } finally {
   await browser.close();
 }

@@ -8,13 +8,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { Accept: "application/json", ...init?.headers },
       signal: AbortSignal.timeout(20000),
     });
-  } catch {
-    throw new Error("The local audit service is unavailable.");
+  } catch (cause) {
+    throw new Error("The local audit service is unavailable.", { cause });
   }
   if (!response.headers.get("Content-Type")?.includes("application/json")) {
-    throw new Error("The local audit service is unavailable.");
+    throw new Error("The local audit service is unavailable.", {
+      cause: new Error(`HTTP ${response.status} returned a non-JSON response for ${path}.`),
+    });
   }
-  const result = await response.json();
+  let result;
+  try {
+    result = await response.json();
+  } catch (cause) {
+    throw new Error("The local audit service returned an unreadable response.", { cause });
+  }
   if (!response.ok) throw new Error(result.error?.message ?? "The audit request failed.");
   return result as T;
 }
