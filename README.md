@@ -18,7 +18,8 @@
 
 *NFiniTi FY 2023 reported **−$17,507**. The linked calculation produces **+$17,819**, a **$35,326 gap**
 at **$1.50** rounding tolerance.*
-[Watch the full walkthrough (MP4)](docs/demo-nfiniti.mp4) · [Filing receipt](docs/measurements/edgar-nfiniti.json)
+[Download the narrated walkthrough (MP4)](docs/demo-nfiniti.mp4?raw=true) ·
+[Filing receipt](docs/measurements/edgar-nfiniti.json)
 
 ## What it does — in 30 seconds
 

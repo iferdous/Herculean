@@ -9,7 +9,7 @@ Herculean Audit is a filing data-quality tool. It recomputes tagged financial to
 3. To show the original tag, run the imported NFiniTi filing in the local workspace and open **Full finding details → Show XML excerpt**. The excerpt highlights line 851 and the signed reported value. [Local setup](../README.md#try-it-yourself) · [Original SEC filing](https://www.sec.gov/Archives/edgar/data/1544400/000147793224000456/aoix_10k.htm)
 4. Open **Benchmarks**. The parser matched 210,075 Arelle fact records, and 81 of 110 known non-dimensional calculation labels reproduced the same sum. The separate receipts show what each test established. [Benchmark scope](benchmark-replay.md)
 
-[Watch the recorded walkthrough](demo-nfiniti.mp4)
+[Download the narrated walkthrough (MP4)](demo-nfiniti.mp4?raw=true)
 
 ## What this changes in a real workflow
 
