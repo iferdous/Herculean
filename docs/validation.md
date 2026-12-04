@@ -1,6 +1,6 @@
 # Validation and open gates
 
-The preview includes the authorized 157-folder run, live EDGAR reproduction, and a public demo. [Pinned corpus replay](benchmark-replay.md) · [Public demo](https://iferdous.github.io/Herculean/)
+Engine version `0.1.0` includes the authorized 157-folder run, live EDGAR reproduction, and a public demo. GitHub’s historical preview tags identify published snapshots of this version. [Pinned corpus replay](benchmark-replay.md) · [Public demo](https://iferdous.github.io/Herculean/) · [Release archive](https://github.com/iferdous/Herculean/releases)
 
 | Stage | Verified | Remaining scope |
 | --- | --- | --- |

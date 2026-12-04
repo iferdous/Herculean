@@ -110,6 +110,6 @@ python scripts/evaluate_snapshot.py
 
 </details>
 
-[Scope and known limits](docs/validation.md) · [Interview walkthrough](docs/recruiter-walkthrough.md)
+Engine version `0.1.0`. [Scope and known limits](docs/validation.md) · [Interview walkthrough](docs/recruiter-walkthrough.md)
 
 Licensed under the [MIT License](LICENSE).
