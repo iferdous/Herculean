@@ -67,6 +67,8 @@ try {
   }
   await desktop.getByRole("radio", { name: /Apple/ }).check();
   await desktop.getByText("Within tolerance").waitFor();
+  await desktop.getByText(/Parsed from original SEC 10-K.*0000320193-23-000106/).waitFor();
+  await desktop.getByText(/unusable child .*CommitmentsAndContingencies/).waitFor();
   assert.match(await desktop.getByRole("link", { name: "View SEC filing" }).getAttribute("href"),
     /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/320193\//);
   await desktop.getByRole("link", { name: "Use cases", exact: true }).click();
@@ -131,8 +133,12 @@ try {
   await mobile.getByRole("region", { name: "Audit results" }).waitFor();
   const picker = mobile.getByRole("combobox", { name: "Filing cases" });
   assert.equal(await picker.inputValue(), "10k-aoix-20231031");
-  await picker.selectOption("replay-msft-2023");
+  await picker.selectOption("0000950170-23-035122");
   await mobile.getByRole("heading", { name: "Microsoft · FY 2023" }).waitFor();
+  await mobile.getByText(/Parsed from original SEC 10-K.*0000950170-23-035122/).waitFor();
+  sharedCase.searchParams.set("case", "replay-msft-2023");
+  await mobile.goto(sharedCase.href);
+  assert.equal(await picker.inputValue(), "0000950170-23-035122");
   await picker.selectOption("10k-aoix-20231031");
   await mobile.getByText("$35,326", { exact: true }).waitFor();
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390);

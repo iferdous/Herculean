@@ -38,6 +38,7 @@ export type Report = {
   filing_hash: string;
   source_kind: string;
   source_url: string | null;
+  accession?: string;
   facts_count: number;
   context_count: number;
   reporting_periods?: Record<string, string>;

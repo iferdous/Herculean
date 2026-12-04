@@ -16,19 +16,19 @@ Herculean Audit is a filing data-quality tool. It recomputes tagged financial to
 
 **Amendment tracking.** RTB Digital filed a Form 10-Q/A to correct a $15 million value that appeared correctly in the human-readable note but was tagged as shares in the machine-readable filing. Original and amended records need separate accession IDs so downstream users can trace what changed. The reviewed-disclosure check now reproduces the mismatch in a reconstruction when the reviewer selects the fact and supplies the expected USD unit. [RTB Digital amendment disclosure](https://www.sec.gov/Archives/edgar/data/1419275/000118518526004069/rtb10qa1063026.htm)
 
-## Replays with actual public figures
+## Passing and skipped checks on original filings
 
-| Source | Liabilities + equity | Reported assets | Result |
-| --- | ---: | ---: | --- |
-| Apple FY 2023 | $290.437B + $62.146B | $352.583B | Check passed |
-| Microsoft FY 2023 | $205.753B + $206.223B | $411.976B | Check passed |
+| Filing | Facts parsed | Total assets, reported and recomputed | Assets | Liabilities and equity |
+| --- | ---: | ---: | --- | --- |
+| Apple FY 2023 | 1,164 | $352.583B | Passed | Skipped |
+| Microsoft FY 2023 | 1,839 | $411.976B | Passed | Skipped |
 
-The two cases use published balance-sheet values in small reconstructed fixtures. These runs establish the selected identities only. [Apple 2023 10-K](https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm), [Microsoft 2023 10-K](https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm)
+Both cases use the original EDGAR instance and calculation links. The assets check reproduces the exact sum. The liabilities-and-equity linkbase includes a commitments-and-contingencies fact with no usable amount, so the queue preserves the gap in coverage. A reviewer can accept the supported assets check and inspect that link separately. [Apple demo](https://iferdous.github.io/Herculean/?case=0000320193-23-000106) · [Microsoft demo](https://iferdous.github.io/Herculean/?case=0000950170-23-035122) · [Accession and calculation receipts](../frontend/src/demo-data.json)
 
 ## Portfolio copy
 
 - Built a Python XBRL parser and deterministic calculation engine that read **210,075 tagged facts from 157** filing bundles in the pinned Herculean snapshot. The engine reproduced the exact child sum for **81 of 110** known non-dimensional calculation labels. [Parser receipt](measurements/herculean-parser-m3.json) · [Label receipt](../frontend/src/benchmark-data.json)
-- Built a batch QA gate that writes versioned JSON findings with filing hashes, source lines, and signed contributions. Running it across **157 pre-flagged filing bundles** routed **120** to review and **37** to incomplete-coverage triage. [Review contract](review-queue.md) · [Queue receipt](measurements/herculean-parser-m3.json)
+- Built a batch review queue that writes versioned JSON findings with filing hashes, source lines, and signed contributions. Running it across **157 pre-flagged filing bundles** routed **122** to review and **35** to incomplete-coverage triage. [Review contract](review-queue.md) · [Queue receipt](measurements/stock-class-preview.json)
 - Cut median cold upload and audit time from **8.59 s to 1.83 s** for a **14,166-fact SEC filing** by batching DuckDB writes. Ten local request pairs per version verified that cached reports preserved the findings and calculation checks. [Timing receipt](measurements/representative-api-m3.json)
 
 Four decisions worth being able to explain in an interview

@@ -145,6 +145,7 @@ export function Evidence({ report, title, showCashFlowTrace, explain }: {
 }) {
   const kinds: Record<string, string> = {
     "benchmark-evidence": "Original SEC filing · Saved audit",
+    "edgar-balance": "Parsed from original SEC 10-K",
     synthetic: "Synthetic fixture",
     "public-replay": "Public filing replay",
     edgar: "SEC filing",
@@ -152,6 +153,7 @@ export function Evidence({ report, title, showCashFlowTrace, explain }: {
     herculean: "Herculean corpus",
   };
   const cashFlow = showCashFlowTrace ? report.findings[0] : undefined;
+  const selectedBalance = report.source_kind === "edgar-balance";
   const findings = report.findings.map((finding, index) => (
     <FindingDetails key={`${finding.rule_id}-${finding.line}-${index}`} finding={finding} report={report}
       period={report.reporting_periods?.[finding.context_id]} index={index} />
@@ -162,6 +164,7 @@ export function Evidence({ report, title, showCashFlowTrace, explain }: {
         <h2>{title ?? "Audit results"}</h2>
         <div className="result-meta">
           <p className="provenance">{kinds[report.source_kind] ?? "Local filing"}
+            {report.accession && <> · Accession {report.accession}</>}
             {report.run_id && (report.cached ? " · Cache hit" : " · Fresh run")}
           </p>
           {report.source_url && <a href={report.source_url} target="_blank" rel="noreferrer">View SEC filing<span className="outbound" aria-hidden="true" /></a>}
@@ -175,6 +178,7 @@ export function Evidence({ report, title, showCashFlowTrace, explain }: {
       {report.source_kind === "public-replay" && (
         <p className="source-note">Three published balance-sheet values replayed in a reconstructed XBRL fixture.</p>
       )}
+      {selectedBalance && <p className="source-note">Two year-end balance-sheet checks from the original calculation linkbase.</p>}
       {!cashFlow && findings}
 
       {explain && report.findings.length > 0 && (
@@ -188,7 +192,7 @@ export function Evidence({ report, title, showCashFlowTrace, explain }: {
         <Calculation key={`${check.role}-${check.arcrole}-${check.parent}-${check.parent_line}`} check={check}
           period={report.reporting_periods?.[check.context_id]}
           title={cashFlow?.concept === check.parent ? "Net cash from operating activities" : undefined}
-          initiallyOpen={cashFlow?.context_id === check.context_id && cashFlow.concept === check.parent} />
+          initiallyOpen={selectedBalance || (cashFlow?.context_id === check.context_id && cashFlow.concept === check.parent)} />
       )) : <p className="source-note">No calculation relationships were tested.</p>}
       {cashFlow && <details className="coverage findings-detail"><summary>Full finding details</summary>{findings}</details>}
       {report.issues.length > 0 && (
@@ -197,7 +201,7 @@ export function Evidence({ report, title, showCashFlowTrace, explain }: {
           <ul>{report.issues.map((issue, index) => <li key={index}>{issue}</li>)}</ul>
         </details>
       )}
-      <dl className="stats audit-stats" aria-label="Full audit counts">
+      <dl className="stats audit-stats" aria-label={selectedBalance ? "Selected check counts and filing size" : "Full audit counts"}>
         <div><dt>Findings</dt><dd>{report.findings.length}</dd></div>
         <div><dt>Passed</dt><dd>{report.summary.passed}</dd></div>
         <div><dt>Skipped</dt><dd>{report.summary.skipped}</dd></div>

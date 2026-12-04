@@ -11,8 +11,8 @@ const snapshots = { ...savedReports, [benchmarkCase.filing_id]: benchmarkCase } 
 const staticDemo = import.meta.env.MODE === "static";
 const samples = [
   { id: benchmarkCase.filing_id, title: "NFiniTi · FY 2023", detail: "Original 10-K · Cash flow" },
-  { id: "replay-aapl-2023", title: "Apple · FY 2023", detail: "Replayed balance sheet" },
-  { id: "replay-msft-2023", title: "Microsoft · FY 2023", detail: "Replayed balance sheet" },
+  { id: "0000320193-23-000106", legacyId: "replay-aapl-2023", title: "Apple · FY 2023", detail: "Original 10-K · Balance sheet" },
+  { id: "0000950170-23-035122", legacyId: "replay-msft-2023", title: "Microsoft · FY 2023", detail: "Original 10-K · Balance sheet" },
   { id: "sample-mismatch", title: "Synthetic mismatch", detail: "Rounding test fixture" },
 ];
 const pages = ["Filing audit", "Use cases", "Benchmarks", "About"] as const;
@@ -31,7 +31,8 @@ function currentPage(): Page {
 
 function currentSample(): string {
   const requested = new URLSearchParams(window.location.search).get("case");
-  return samples.find((sample) => sample.id === requested)?.id ?? benchmarkCase.filing_id;
+  return samples.find((sample) =>
+    sample.id === requested || sample.legacyId === requested)?.id ?? benchmarkCase.filing_id;
 }
 
 export function App() {

@@ -34,6 +34,8 @@ The label benchmark measures recovery on a pre-flagged cohort. The pinned downlo
 
 Individual checks pass on real filings. The 10 EDGAR filings outside the benchmark produced **1,891 passing calculations** and zero findings. All 10 stayed **inconclusive** because coverage was incomplete. The stock-class check moved two pre-flagged filings to review, bringing that cohort to **122 review**, **35 inconclusive**, and zero clear or invalid. The queue’s `clear` path is verified on a controlled fixture. [EDGAR receipt](docs/measurements/edgar-queue-sample.json) · [Queue comparison](docs/measurements/stock-class-preview.json) · [Clear-case regression](tests/test_review_queue.py)
 
+The original Apple and Microsoft 10-Ks each show a passing assets calculation next to a skipped liabilities-and-equity calculation. Both linkbases refer to a commitments fact with no usable amount. [Apple trace](https://iferdous.github.io/Herculean/?case=0000320193-23-000106) · [Microsoft trace](https://iferdous.github.io/Herculean/?case=0000950170-23-035122) · [Case receipts](frontend/src/demo-data.json)
+
 ## Run a batch review
 
 From a fresh clone, use Python 3.11 or later. The included fixture runs without a dataset login or model key.
@@ -75,6 +77,8 @@ Open the local workspace to upload an extracted XML instance or flat XBRL ZIP. T
 ```bash
 python scripts/ingest_edgar.py 1544400 10-K 2023-10-31
 ```
+
+Run `python scripts/seed_demo.py --edgar` with the same SEC user agent to import the original Apple and Microsoft demo filings locally.
 
 [Local API documentation](http://127.0.0.1:8000/docs) · [Optional explanation provider](docs/paid-explainer.md)
 

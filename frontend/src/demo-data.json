@@ -82,6 +82,7 @@
     "engine_version": "0.1.0",
     "rule_versions": {
       "CALC_SUM": "1.0.0",
+      "DQC.US.0117.9574": "stock-class-preview.1",
       "DQC.US.0004.16": "dqc-v31.0.6-2023-preview.1",
       "DQC.US.0004.9280": "dqc-v31.0.6-2023-preview.1",
       "DQC.US.0004.9281": "dqc-v31.0.6-2023-preview.1",
@@ -128,58 +129,91 @@
     ],
     "explanation_status": "template"
   },
-  "replay-aapl-2023": {
-    "filing_id": "replay-aapl-2023",
-    "facts_count": 3,
-    "context_count": 1,
-    "unit_count": 1,
+  "0000320193-23-000106": {
+    "filing_id": "0000320193-23-000106",
+    "facts_count": 1164,
+    "context_count": 205,
+    "unit_count": 9,
     "checks": [
       {
-        "role": "http://www.xbrl.org/2003/role/link",
+        "role": "http://www.apple.com/role/CONSOLIDATEDBALANCESHEETS",
         "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
-        "parent": "{urn:herculean:demo}Assets",
-        "context_id": "current",
-        "unit_id": "USD",
+        "parent": "{http://fasb.org/us-gaap/2023}Assets",
+        "context_id": "c-22",
+        "unit_id": "usd",
         "status": "passed",
         "reason": null,
         "reported": "352583000000",
-        "expected": "352583000000",
-        "difference": "0",
+        "expected": "352583000000.0",
+        "difference": "0.0",
         "reported_interval": {
           "low": "352582500000",
           "high": "352583500000"
         },
         "expected_interval": {
-          "low": "352582000000",
-          "high": "352584000000"
+          "low": "352582000000.0",
+          "high": "352584000000.0"
         },
-        "parent_fact_id": "f-assets",
-        "parent_line": 13,
+        "parent_fact_id": "f-172",
+        "parent_line": 2691,
         "children": [
           {
-            "concept": "{urn:herculean:demo}Liabilities",
+            "concept": "{http://fasb.org/us-gaap/2023}AssetsCurrent",
+            "value": "143566000000",
+            "weight": "1.0",
+            "interval": {
+              "low": "143565500000",
+              "high": "143566500000"
+            },
+            "fact_id": "f-162",
+            "line": 2681
+          },
+          {
+            "concept": "{http://fasb.org/us-gaap/2023}AssetsNoncurrent",
+            "value": "209017000000",
+            "weight": "1.0",
+            "interval": {
+              "low": "209016500000",
+              "high": "209017500000"
+            },
+            "fact_id": "f-170",
+            "line": 2689
+          }
+        ],
+        "tolerance": "1500000.0"
+      },
+      {
+        "role": "http://www.apple.com/role/CONSOLIDATEDBALANCESHEETS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "parent": "{http://fasb.org/us-gaap/2023}LiabilitiesAndStockholdersEquity",
+        "context_id": "c-22",
+        "unit_id": "usd",
+        "status": "skipped",
+        "reason": "unusable child {http://fasb.org/us-gaap/2023}CommitmentsAndContingencies",
+        "reported": "352583000000",
+        "expected": null,
+        "difference": null,
+        "reported_interval": {
+          "low": "352582500000",
+          "high": "352583500000"
+        },
+        "expected_interval": null,
+        "parent_fact_id": "f-212",
+        "parent_line": 2747,
+        "children": [
+          {
+            "concept": "{http://fasb.org/us-gaap/2023}Liabilities",
             "value": "290437000000",
-            "weight": "1",
+            "weight": "1.0",
             "interval": {
               "low": "290436500000",
               "high": "290437500000"
             },
-            "fact_id": "f-liabilities",
-            "line": 14
-          },
-          {
-            "concept": "{urn:herculean:demo}Equity",
-            "value": "62146000000",
-            "weight": "1",
-            "interval": {
-              "low": "62145500000",
-              "high": "62146500000"
-            },
-            "fact_id": "f-equity",
-            "line": 15
+            "fact_id": "f-192",
+            "line": 2711
           }
         ],
-        "tolerance": "1500000"
+        "tolerance": null
       }
     ],
     "findings": [],
@@ -187,12 +221,13 @@
     "summary": {
       "passed": 1,
       "failed": 0,
-      "skipped": 0
+      "skipped": 1
     },
-    "filing_hash": "69ccb4ce816b50c5b64dc57e1d89a5d37a207bfab55811782d8834d7283d23e4",
+    "filing_hash": "debe553045a97578a9f356cca8db6f45890cde180211b9def224c02141835b93",
     "engine_version": "0.1.0",
     "rule_versions": {
       "CALC_SUM": "1.0.0",
+      "DQC.US.0117.9574": "stock-class-preview.1",
       "DQC.US.0004.16": "dqc-v31.0.6-2023-preview.1",
       "DQC.US.0004.9280": "dqc-v31.0.6-2023-preview.1",
       "DQC.US.0004.9281": "dqc-v31.0.6-2023-preview.1",
@@ -201,63 +236,155 @@
       "DQC.US.0005.49": "dqc-v31.0.6-2023-preview.1"
     },
     "deterministic_cost_usd": "0",
-    "source_kind": "public-replay",
+    "source_kind": "edgar-balance",
     "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+    "accession": "0000320193-23-000106",
+    "reporting_periods": {
+      "c-22": "2023-09-30"
+    },
     "explanations": [],
     "explanation_status": "template"
   },
-  "replay-msft-2023": {
-    "filing_id": "replay-msft-2023",
-    "facts_count": 3,
-    "context_count": 1,
-    "unit_count": 1,
+  "0000950170-23-035122": {
+    "filing_id": "0000950170-23-035122",
+    "facts_count": 1839,
+    "context_count": 469,
+    "unit_count": 6,
     "checks": [
       {
-        "role": "http://www.xbrl.org/2003/role/link",
+        "role": "http://www.microsoft.com/20230630/taxonomy/role/Role_StatementBALANCESHEETS",
         "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
-        "parent": "{urn:herculean:demo}Assets",
-        "context_id": "current",
-        "unit_id": "USD",
+        "parent": "{http://fasb.org/us-gaap/2023}Assets",
+        "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+        "unit_id": "U_USD",
         "status": "passed",
         "reason": null,
         "reported": "411976000000",
-        "expected": "411976000000",
-        "difference": "0",
+        "expected": "411976000000.00",
+        "difference": "0.00",
         "reported_interval": {
           "low": "411975500000",
           "high": "411976500000"
         },
         "expected_interval": {
-          "low": "411975000000",
-          "high": "411977000000"
+          "low": "411972500000.00",
+          "high": "411979500000.00"
         },
-        "parent_fact_id": "f-assets",
-        "parent_line": 13,
+        "parent_fact_id": "F_caff46d4-2d86-45d3-aa4d-1f8c29b87df1",
+        "parent_line": 6318,
         "children": [
           {
-            "concept": "{urn:herculean:demo}Liabilities",
+            "concept": "{http://fasb.org/us-gaap/2023}AssetsCurrent",
+            "value": "184257000000",
+            "weight": "1.00",
+            "interval": {
+              "low": "184256500000",
+              "high": "184257500000"
+            },
+            "fact_id": "F_531aed34-15a8-49a7-80b0-e2f1373b0437",
+            "line": 6238
+          },
+          {
+            "concept": "{http://fasb.org/us-gaap/2023}PropertyPlantAndEquipmentNet",
+            "value": "95641000000",
+            "weight": "1.00",
+            "interval": {
+              "low": "95640500000",
+              "high": "95641500000"
+            },
+            "fact_id": "F_93fe59b0-6318-4006-9ad4-dc41adde1f9e",
+            "line": 6258
+          },
+          {
+            "concept": "{http://fasb.org/us-gaap/2023}OperatingLeaseRightOfUseAsset",
+            "value": "14346000000",
+            "weight": "1.00",
+            "interval": {
+              "low": "14345500000",
+              "high": "14346500000"
+            },
+            "fact_id": "F_2195e1eb-cf01-403f-a926-3fc5b31e375e",
+            "line": 6268
+          },
+          {
+            "concept": "{http://fasb.org/us-gaap/2023}LongTermInvestments",
+            "value": "9879000000",
+            "weight": "1.00",
+            "interval": {
+              "low": "9878500000",
+              "high": "9879500000"
+            },
+            "fact_id": "F_c0250653-33f8-4cef-86a1-68738c125a5e",
+            "line": 6278
+          },
+          {
+            "concept": "{http://fasb.org/us-gaap/2023}Goodwill",
+            "value": "67886000000",
+            "weight": "1.00",
+            "interval": {
+              "low": "67885500000",
+              "high": "67886500000"
+            },
+            "fact_id": "F_0e2b1c90-fc67-40d9-9558-b194988867c6",
+            "line": 6288
+          },
+          {
+            "concept": "{http://fasb.org/us-gaap/2023}FiniteLivedIntangibleAssetsNet",
+            "value": "9366000000",
+            "weight": "1.00",
+            "interval": {
+              "low": "9365500000",
+              "high": "9366500000"
+            },
+            "fact_id": "F_884a139a-7420-4d7d-8567-780bcade4883",
+            "line": 6298
+          },
+          {
+            "concept": "{http://fasb.org/us-gaap/2023}OtherAssetsNoncurrent",
+            "value": "30601000000",
+            "weight": "1.00",
+            "interval": {
+              "low": "30600500000",
+              "high": "30601500000"
+            },
+            "fact_id": "F_437dafec-ec76-488c-b20a-a4eb0a3338f7",
+            "line": 6308
+          }
+        ],
+        "tolerance": "4000000.00"
+      },
+      {
+        "role": "http://www.microsoft.com/20230630/taxonomy/role/Role_StatementBALANCESHEETS",
+        "arcrole": "http://www.xbrl.org/2003/arcrole/summation-item",
+        "parent": "{http://fasb.org/us-gaap/2023}LiabilitiesAndStockholdersEquity",
+        "context_id": "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548",
+        "unit_id": "U_USD",
+        "status": "skipped",
+        "reason": "unusable child {http://fasb.org/us-gaap/2023}CommitmentsAndContingencies",
+        "reported": "411976000000",
+        "expected": null,
+        "difference": null,
+        "reported_interval": {
+          "low": "411975500000",
+          "high": "411976500000"
+        },
+        "expected_interval": null,
+        "parent_fact_id": "F_4e39f9db-87a6-4431-bb8b-720ab4b6147c",
+        "parent_line": 6528,
+        "children": [
+          {
+            "concept": "{http://fasb.org/us-gaap/2023}Liabilities",
             "value": "205753000000",
-            "weight": "1",
+            "weight": "1.00",
             "interval": {
               "low": "205752500000",
               "high": "205753500000"
             },
-            "fact_id": "f-liabilities",
-            "line": 14
-          },
-          {
-            "concept": "{urn:herculean:demo}Equity",
-            "value": "206223000000",
-            "weight": "1",
-            "interval": {
-              "low": "206222500000",
-              "high": "206223500000"
-            },
-            "fact_id": "f-equity",
-            "line": 15
+            "fact_id": "F_cbc6898f-023f-4a0e-aed9-a4db77b5c682",
+            "line": 6458
           }
         ],
-        "tolerance": "1500000"
+        "tolerance": null
       }
     ],
     "findings": [],
@@ -265,12 +392,13 @@
     "summary": {
       "passed": 1,
       "failed": 0,
-      "skipped": 0
+      "skipped": 1
     },
-    "filing_hash": "7a13f5ee294a7d873606fbc7b6ca483d37d9b7f5511ef244dad8f9cbed4c2bf2",
+    "filing_hash": "411565c524fed42aecd820187ea4e9d9b4e9e2108a87b56034d46701194bf9de",
     "engine_version": "0.1.0",
     "rule_versions": {
       "CALC_SUM": "1.0.0",
+      "DQC.US.0117.9574": "stock-class-preview.1",
       "DQC.US.0004.16": "dqc-v31.0.6-2023-preview.1",
       "DQC.US.0004.9280": "dqc-v31.0.6-2023-preview.1",
       "DQC.US.0004.9281": "dqc-v31.0.6-2023-preview.1",
@@ -279,8 +407,12 @@
       "DQC.US.0005.49": "dqc-v31.0.6-2023-preview.1"
     },
     "deterministic_cost_usd": "0",
-    "source_kind": "public-replay",
+    "source_kind": "edgar-balance",
     "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+    "accession": "0000950170-23-035122",
+    "reporting_periods": {
+      "C_d4129f7a-27bd-4daf-8d40-6ace4c3b7548": "2023-06-30"
+    },
     "explanations": [],
     "explanation_status": "template"
   }
