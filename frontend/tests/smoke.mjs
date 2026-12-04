@@ -14,10 +14,16 @@ try {
     if (new URL(request.url()).pathname.startsWith("/api/")) apiRequests.push(request.url());
   });
   await desktop.goto(baseUrl);
-  await desktop.getByRole("heading", { name: "Audit evidence" }).waitFor();
+  await desktop.getByRole("region", { name: "Audit results" }).waitFor();
+  await desktop.keyboard.press("Tab");
+  await desktop.getByRole("link", { name: "Skip to content" }).press("Enter");
+  assert.equal(await desktop.evaluate(() => document.activeElement.id), "main-content");
   if (staticDemo) {
-    await desktop.getByRole("button", { name: "View saved audit" }).waitFor();
+    await desktop.getByRole("heading", { name: "Operating cash flow changes sign" }).waitFor();
+    await desktop.getByText("−$17,507", { exact: true }).waitFor();
+    await desktop.getByText("+$17,819", { exact: true }).waitFor();
     assert.equal(await desktop.locator("#file").count(), 0);
+    await desktop.getByRole("radio", { name: /Synthetic mismatch/ }).check();
   } else {
     await desktop.getByRole("button", { name: "Run audit" }).waitFor();
     const response = desktop.waitForResponse((item) =>
@@ -37,9 +43,12 @@ try {
 
   await desktop.getByRole("radio", { name: /NFiniTi/ }).check();
   await desktop.waitForURL((url) => url.searchParams.get("case") === "10k-aoix-20231031");
-  await desktop.getByText("-35,326", { exact: true }).waitFor();
-  const cashFlow = desktop.locator("details").filter({ hasText: "2022-11-01 to 2023-10-31" });
-  await cashFlow.locator("summary").click();
+  await desktop.getByText("$35,326", { exact: true }).waitFor();
+  const cashFlow = desktop.locator("details.calculation").filter({ hasText: "2022-11-01 to 2023-10-31" });
+  await cashFlow.getByRole("cell", { name: "-17,663" }).waitFor();
+  await cashFlow.locator("summary").press("Enter");
+  assert.equal(await cashFlow.getAttribute("open"), null);
+  await cashFlow.locator("summary").press("Enter");
   await cashFlow.getByRole("cell", { name: "-17,663" }).waitFor();
   if (screenshots) {
     await desktop.screenshot({ path: join(screenshots, "benchmark-audit.png"), fullPage: true });
@@ -48,7 +57,7 @@ try {
   await desktop.getByText("Within tolerance").waitFor();
   assert.match(await desktop.getByRole("link", { name: "View SEC filing" }).getAttribute("href"),
     /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/320193\//);
-  await desktop.getByRole("button", { name: "Use cases", exact: true }).click();
+  await desktop.getByRole("link", { name: "Use cases", exact: true }).click();
   await desktop.getByRole("heading", { name: "Filing QA use cases" }).waitFor();
   const unitCase = desktop.locator("#rtb-digital");
   await unitCase.getByText("15,000,000 shares", { exact: true }).waitFor();
@@ -60,17 +69,19 @@ try {
   if (screenshots) {
     await desktop.screenshot({ path: join(screenshots, "use-cases-desktop.png"), fullPage: true });
   }
-  await desktop.getByRole("button", { name: "Evaluation", exact: true }).click();
+  await desktop.getByRole("link", { name: "Benchmarks", exact: true }).click();
   await desktop.getByRole("heading", { name: "Why the calculation labels were missed" }).waitFor();
   await desktop.getByRole("cell", { name: "81", exact: true }).waitFor();
+  await desktop.getByText("210,075", { exact: true }).waitFor();
+  await desktop.getByText("1.83 s", { exact: true }).waitFor();
   if (staticDemo) {
     assert.deepEqual(apiRequests, []);
     const sharedCase = new URL(baseUrl);
     sharedCase.searchParams.set("case", "10k-aoix-20231031");
     await desktop.goto(sharedCase.href);
-    await desktop.getByText("-35,326", { exact: true }).waitFor();
+    await desktop.getByText("$35,326", { exact: true }).waitFor();
   } else {
-    await desktop.getByRole("button", { name: "Audit", exact: true }).click();
+    await desktop.getByRole("link", { name: "Filing audit", exact: true }).click();
     await desktop.locator("#file").setInputFiles({
       name: "invalid.xml", mimeType: "application/xml", buffer: Buffer.from("<invalid"),
     });
@@ -79,7 +90,10 @@ try {
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
   await mobile.goto(baseUrl);
-  await mobile.getByRole("heading", { name: "Audit evidence" }).waitFor();
+  await mobile.getByRole("region", { name: "Audit results" }).waitFor();
+  const picker = mobile.getByRole("combobox", { name: "Filing cases" });
+  await picker.selectOption("10k-aoix-20231031");
+  await mobile.getByText("$35,326", { exact: true }).waitFor();
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390);
   if (screenshots) {
     await mobile.screenshot({ path: join(screenshots, "audit-mobile.png"), fullPage: true });

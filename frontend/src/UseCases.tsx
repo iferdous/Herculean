@@ -40,10 +40,10 @@ export function UseCases() {
                     )}
                   </dl>
                   {observation.reasons.map((reason) => <p className="observation-reason" key={reason}>{reason}</p>)}
-                  {"accession" in observation && <p className="provenance">Accession {observation.accession}</p>}
-                  {"url" in observation && (
+                  {"url" in observation && <div className="observation-source">
+                    {"accession" in observation && <p className="provenance">Accession {observation.accession}</p>}
                     <a href={observation.url} target="_blank" rel="noreferrer">View SEC source</a>
-                  )}
+                  </div>}
                 </section>
               );
             })}

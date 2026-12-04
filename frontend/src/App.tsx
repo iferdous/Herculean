@@ -10,27 +10,29 @@ import { UseCases } from "./UseCases";
 const snapshots = { ...savedReports, [benchmarkCase.filing_id]: benchmarkCase } as Record<string, Report>;
 const staticDemo = import.meta.env.MODE === "static";
 const samples = [
-  { id: "sample-mismatch", title: "Synthetic mismatch", detail: "Controlled failure · USD" },
-  { id: benchmarkCase.filing_id, title: "NFiniTi · FY 2023", detail: "SEC cash-flow finding · Saved evidence" },
-  { id: "replay-aapl-2023", title: "Apple · FY 2023", detail: "SEC balance sheet · Public replay" },
-  { id: "replay-msft-2023", title: "Microsoft · FY 2023", detail: "SEC balance sheet · Public replay" },
+  { id: benchmarkCase.filing_id, title: "NFiniTi · FY 2023", detail: "Original 10-K · Cash flow" },
+  { id: "replay-aapl-2023", title: "Apple · FY 2023", detail: "Replayed balance sheet" },
+  { id: "replay-msft-2023", title: "Microsoft · FY 2023", detail: "Replayed balance sheet" },
+  { id: "sample-mismatch", title: "Synthetic mismatch", detail: "Rounding test fixture" },
 ];
-const pages = ["Audit", "Use cases", "Evaluation", "About"] as const;
+const pages = ["Filing audit", "Use cases", "Benchmarks", "About"] as const;
 type Page = typeof pages[number];
 const routes: Record<Page, string> = {
-  Audit: "#audit",
+  "Filing audit": "#audit",
   "Use cases": "#use-cases",
-  Evaluation: "#evaluation",
+  Benchmarks: "#evaluation",
   About: "#about",
 };
+const repo = "https://github.com/iferdous/Herculean";
 
 function currentPage(): Page {
-  return pages.find((item) => routes[item] === window.location.hash) ?? "Audit";
+  return pages.find((item) => routes[item] === window.location.hash) ?? "Filing audit";
 }
 
 function currentSample(): string {
   const requested = new URLSearchParams(window.location.search).get("case");
-  return samples.find((sample) => sample.id === requested)?.id ?? samples[0].id;
+  return samples.find((sample) => sample.id === requested)?.id
+    ?? (staticDemo ? benchmarkCase.filing_id : "sample-mismatch");
 }
 
 export function App() {
@@ -53,8 +55,13 @@ export function App() {
 
   useEffect(() => {
     const navigate = () => {
-      setPage(currentPage());
-      window.scrollTo(0, 0);
+      if (Object.values(routes).includes(window.location.hash)) {
+        setPage(currentPage());
+        window.scrollTo(0, 0);
+        document.getElementById("main-content")?.focus({ preventScroll: true });
+      } else if (!window.location.hash) {
+        setPage("Filing audit");
+      }
     };
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
@@ -70,7 +77,7 @@ export function App() {
   ];
 
   const canRunSelected = connected && filings.some((entry) => entry.filing_id === selection);
-  const reportTitle = options.find((option) => option.id === report.filing_id)?.title;
+  const selectedFiling = options.find((option) => option.id === selection);
 
   function select(id: string) {
     setSelection(id);
@@ -111,27 +118,35 @@ export function App() {
 
   return (
     <div className="workspace">
-      <aside className="rail">
-        <div className="brand"><span className="mark" aria-hidden="true">H</span><span>Herculean <b>Audit</b></span></div>
-        <nav aria-label="Workspace navigation">
-          {pages.map((item) => (
-            <button key={item} aria-current={item === page ? "page" : undefined}
-              onClick={() => { window.location.hash = routes[item]; }}>{item}</button>
-          ))}
-        </nav>
-        <a className="project-link" href="https://github.com/iferdous/Herculean">Source on GitHub</a>
-      </aside>
-      <main>
-        {page === "Audit" && (
+      <a className="skip-link" href="#main-content" onClick={(event) => {
+        event.preventDefault();
+        document.getElementById("main-content")?.focus();
+      }}>Skip to content</a>
+      <header className="masthead">
+        <div className="masthead-inner">
+          <a className="brand" href="#audit"><span className="mark" aria-hidden="true">H</span>Herculean Audit</a>
+          <nav aria-label="Workspace navigation">
+            {pages.map((item) => (
+              <a key={item} href={routes[item]} aria-current={item === page ? "page" : undefined}>{item}</a>
+            ))}
+          </nav>
+          <a className="project-link" href={repo}>GitHub<span className="outbound" aria-hidden="true" /></a>
+        </div>
+      </header>
+      <main id="main-content" tabIndex={-1}>
+        {page === "Filing audit" && (
           <>
             <header className="page-header">
-              <h1>Filing audit</h1>
-              <p className="intro">Trace a reported total to the facts and rounding bounds behind it.</p>
+              <h1>Audit the numbers machines read.</h1>
+              <div className="page-intro">
+                <p className="intro">Herculean replays calculation links in SEC filings and traces discrepancies to the original tagged facts.</p>
+                <a href="#evaluation">See benchmark results</a>
+              </div>
             </header>
             <div className="audit-grid">
               <section className="case-panel" aria-label="Audit inputs">
-                <h2>Case files</h2>
-                <fieldset disabled={busy}>
+                <h2>Filing cases</h2>
+                <fieldset className="case-list" disabled={busy}>
                   <legend className="sr-only">Choose a filing</legend>
                   {options.map((option) => (
                     <label key={option.id} className="case-option">
@@ -141,9 +156,15 @@ export function App() {
                     </label>
                   ))}
                 </fieldset>
-                <button className="primary" type="button" disabled={busy} onClick={() => void run()}>
-                  {busy ? "Auditing…" : canRunSelected ? "Run audit" : "View saved audit"}
-                </button>
+                <label className="case-picker">
+                  <span>Filing cases</span>
+                  <select value={selection} disabled={busy} onChange={(event) => select(event.target.value)}>
+                    {options.map((option) => <option key={option.id} value={option.id}>{option.title}</option>)}
+                  </select>
+                </label>
+                {canRunSelected && <button className="primary" type="button" disabled={busy} onClick={() => void run()}>
+                  {busy ? "Auditing…" : "Run audit"}
+                </button>}
                 {!staticDemo && <div className="upload">
                   <label htmlFor="file">Audit your own filing</label>
                   <input id="file" type="file" accept=".xml,.zip" disabled={busy || !connected}
@@ -155,18 +176,25 @@ export function App() {
                   <small>{connected ? "Extracted XML or flat ZIP. Uploads stay in the local store."
                     : "Start the local API to run uploads."}</small>
                 </div>}
+                {staticDemo && <a className="setup-link" href={`${repo}#run-a-batch-review`}>Audit your own filing<span className="outbound" aria-hidden="true" /></a>}
                 <div aria-live="polite">{busy && <p className="provenance">Reading facts and running checks.</p>}</div>
                 {error && <p role="alert" className="error">{error}</p>}
               </section>
-              <Evidence report={report} title={reportTitle}
+              {report.filing_id === selection ? <Evidence key={report.filing_id} report={report} title={selectedFiling?.title}
+                showCashFlowTrace={report.filing_id === benchmarkCase.filing_id}
                 explain={paid && !busy && report.run_id &&
                   ["synthetic", "public-replay", "edgar"].includes(report.source_kind)
-                  ? () => void run(undefined, true) : undefined} />
+                  ? () => void run(undefined, true) : undefined} /> : (
+                <section className="evidence evidence-empty" aria-label="Audit results">
+                  <h2>{selectedFiling?.title ?? "Selected filing"}</h2>
+                  <p>{busy ? "Reading the tagged facts and calculation links." : "Run the audit to load evidence for this filing."}</p>
+                </section>
+              )}
             </div>
           </>
         )}
         {page === "Use cases" && <UseCases />}
-        {page === "Evaluation" && <Scoreboard evaluation={evaluation} />}
+        {page === "Benchmarks" && <Scoreboard evaluation={evaluation} />}
         {page === "About" && (
           <section className="document-panel">
             <h1>About the audit</h1>
@@ -183,7 +211,7 @@ export function App() {
             </ul>
           </section>
         )}
-        <footer>Filing consistency checks for review. No investment advice or trading signals.</footer>
+        <footer><span>Herculean Audit</span><a href={`${repo}/blob/main/docs/validation.md`}>Method and limits</a></footer>
       </main>
     </div>
   );
